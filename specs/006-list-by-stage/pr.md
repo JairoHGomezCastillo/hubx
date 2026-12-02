@@ -27,7 +27,7 @@ smoke-tested automatically when this PR is merged into the release branch. No `d
 - `gosec ./hubx-api/... ./hubx-gw/...` (qa-seguridad): `Files : 89`, `Lines : 8692`, `Nosec : 2`, `Issues : 0`.
 - `govulncheck -C hubx-api ./...` (qa-seguridad): `No vulnerabilities found.` (also "1 vulnerability in modules you
   require, but your code doesn't appear to call"); `govulncheck -C hubx-gw ./...`: `No vulnerabilities found.`
-- `make agents-zones`: see the last section (run by devops; denied to hubx-lead).
+- `make agents-zones` (devops; denied to hubx-lead): `agent zones ok (origin/release/v0.9.0-list-by-stage..HEAD)`.
 - speckit.analyze: six non-blocking deviations, listed in `tasks.md` ("Analyze"): MFE "Next 20" appends the next group;
   Created column shows the date only; header "Weight (kg)"; `createdAt` always six fractional digits; backend red was a
   compile failure; `make agents-zones` run by devops.
@@ -104,6 +104,7 @@ The closing commit adds `specs/006-list-by-stage/pr.md` and edits `README.md`, `
 </details>
 
 ## Agent zones
-Pending: `make agents-zones` run by devops after the closing commit.
+`make agents-zones BASE=origin/release/v0.9.0-list-by-stage`, run by devops after the closing commit (the command is
+denied to hubx-lead): `agent zones ok (origin/release/v0.9.0-list-by-stage..HEAD)`.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
