@@ -75,7 +75,7 @@ runs `gosec` and `govulncheck`, and then runs `make test-integration` on a clean
 HU-10 (Download the traceability evidence, released in v0.7.0): operators download a self-contained English PDF with the
 shipment data, every chained update and manual fingerprint-verification instructions.
 
-Story 011 (gateway hardening) is on branch `011-gateway-hardening`, not released: security headers, allow-list CORS and
+Story 011 (gateway hardening, released in v0.8.0): security headers, allow-list CORS and
 rate limiting per signed-in user (120/min) and per sign-in email (10/min) at the gateway
 ([contract](contracts/gateway-perimeter.md)). Limits are in memory per gateway instance. Diagrams of the current state:
 [`docs/diagramas/`](docs/diagramas/README.md).
@@ -186,4 +186,5 @@ Live on Render (free tier) with PostgreSQL on Neon; setup and smoke evidence in 
 Free services sleep after inactivity: open the three URLs a few minutes before a demo. Releases: `v0.1.0` baseline,
 `v0.2.0` HU-01 Sign in, `v0.3.0` HU-02 Create a shipment, `v0.3.3` HU-03 Record an update, `v0.4.0` HU-04 View
 traceability, HU-05 Verify integrity and the UI refresh, `v0.6.0` HU-07 View my assigned shipments, `v0.7.0` HU-09
-View the count by stage and HU-10 Download evidence (GitHub Releases, tagged by CI).
+View the count by stage and HU-10 Download evidence, `v0.8.0` story 011 gateway hardening (GitHub Releases, tagged by
+CI). HU-06 List shipments by stage is in review for `v0.9.0` (`release/v0.9.0-list-by-stage`).
