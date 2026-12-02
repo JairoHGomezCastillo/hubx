@@ -56,6 +56,9 @@ Lead decisions taken from existing conventions; the backlog does not fix them:
 - README: the stale line saying story 011 (gateway hardening) is not released now says it shipped in v0.8.0; release
   list updated.
 - `docs/diagramas/04-flujos-aplicacion.md`: HU-06 route added.
+- `hubx-gw/go.mod` tidied by backend-go (`65e3ce4`): `go.uber.org/mock v0.6.0` moved from `// indirect` to the direct
+  require block, no version change, `go.sum` unchanged; pre-existing since v0.8.0 (story 011), not HU-06.
+  `go -C hubx-gw build ./...` clean, `go -C hubx-gw test ./...` all `ok` (backend-go, rerun by hubx-lead).
 - `backlog/backlog.md` HU-06 status; `memory.md` decisions, lessons and Pending (story 011's stale pending item reduced
   to the open staging-limits check).
 
