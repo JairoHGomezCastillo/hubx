@@ -10,6 +10,7 @@ import { Dashboard } from './pages/Dashboard';
 import { CreateShipment } from './pages/CreateShipment';
 import { VerifyIntegrity } from './pages/VerifyIntegrity';
 import { StageCountsPage } from './pages/StageCounts';
+import { ShipmentsByStagePage } from './pages/ShipmentsByStage';
 import { DownloadEvidence } from './pages/DownloadEvidence';
 import { navigateTo } from './services/navigation';
 
@@ -20,6 +21,7 @@ type Route =
   | 'create-shipment'
   | 'verify-integrity'
   | 'stage-counts'
+  | 'shipments-by-stage'
   | 'download-evidence';
 
 /** The root path is not a destination: enter the app through sign-in or the dashboard. */
@@ -50,6 +52,8 @@ function App() {
         setRoute('verify-integrity');
       } else if (path === '/shipments/stage-counts') {
         setRoute('stage-counts');
+      } else if (path === '/shipments/by-stage') {
+        setRoute('shipments-by-stage');
       } else if (path === '/download-evidence') {
         setRoute('download-evidence');
       } else {
@@ -85,6 +89,11 @@ function App() {
       {route === 'stage-counts' && (
         <ProtectedRoute>
           <StageCountsPage />
+        </ProtectedRoute>
+      )}
+      {route === 'shipments-by-stage' && (
+        <ProtectedRoute>
+          <ShipmentsByStagePage />
         </ProtectedRoute>
       )}
       {route === 'download-evidence' && (
