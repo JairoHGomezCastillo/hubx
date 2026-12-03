@@ -156,10 +156,16 @@ if ! $fast; then
   else
     # Same limits as test-integration: the main gateway is high, the limit scenarios run on gw-limited (--profile test, 8090).
     export RATELIMIT_REQUESTS_PER_MINUTE=10000 RATELIMIT_SIGN_IN_REQUESTS_PER_MINUTE=10000
-    docker compose -p "$project" --profile test up -d --build --quiet-pull >/dev/null 2>&1 \
-      && bash scripts/wait-health.sh http://localhost:8080 120 >/dev/null 2>&1 && bash scripts/wait-health.sh http://localhost:8090 120 >/dev/null 2>&1 \
-      && bash scripts/wait-ui.sh http://localhost:3000 120 >/dev/null 2>&1
-    if [ $? -ne 0 ]; then add FAIL "Acceptance suite" "stack did not start"
+    # The startup log is kept: a failure must say why, not only that it failed.
+    stack_log="$wt/.review-stack.log"
+    docker compose -p "$project" --profile test up -d --build --quiet-pull >"$stack_log" 2>&1 \
+      && bash scripts/wait-health.sh http://localhost:8080 120 >>"$stack_log" 2>&1 && bash scripts/wait-health.sh http://localhost:8090 120 >>"$stack_log" 2>&1 \
+      && bash scripts/wait-ui.sh http://localhost:3000 120 >>"$stack_log" 2>&1
+    if [ $? -ne 0 ]; then
+      docker compose -p "$project" --profile test ps -a >>"$stack_log" 2>&1
+      docker compose -p "$project" --profile test logs --no-color --tail=20 >>"$stack_log" 2>&1
+      echo "--- review-story: stack startup log ($project) ---" >&2; tail -60 "$stack_log" >&2
+      add FAIL "Acceptance suite" "stack did not start: $(grep -m1 -i -E 'error|failed|unhealthy|timeout' "$stack_log" | cut -c1-160)"
     else
       npm --prefix hubx-bender run browsers >/dev/null 2>&1
       set -a; [ -f .env ] && . ./.env; set +a
@@ -167,7 +173,8 @@ if ! $fast; then
       export BENDER_COMPOSE_PROJECT="$project"
       export BENDER_LIMITED_BASE_URL=http://localhost:8090
       for run in 1 2; do
-        res=$(cd hubx-bender && npx cucumber-js 2>&1 | grep -E 'scenarios \(' | tail -1)
+        # @empty-db needs empty tables (make test-integration's second pass); here the database keeps data on purpose.
+        res=$(cd hubx-bender && npx cucumber-js --tags 'not @empty-db' 2>&1 | grep -E 'scenarios \(' | tail -1)
         if [ -z "$res" ]; then
           add FAIL "Acceptance run $run" "no result (cucumber did not report scenarios)"
         elif grep -qE 'failed|undefined|pending|ambiguous' <<<"$res"; then
