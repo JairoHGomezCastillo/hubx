@@ -314,13 +314,7 @@ Then(
   },
 );
 
-Then(
-  'they see an empty list',
-  function (this: AssignedWorld) {
-    expect(this.response?.status(), 'GET /api/assigned-shipments status').toBe(200);
-    expect(this.assignedShipments?.length, 'number of shipments').toBe(0);
-  },
-);
+// "they see an empty list" lives in common.steps.ts (shared with HU-06).
 
 Then(
   'they are told that they have no assigned shipments',
