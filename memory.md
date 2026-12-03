@@ -134,6 +134,16 @@
 - HU-10 names statement (human, 2026-11-25, review of #43): the PDF says the fingerprints cover the party identifiers and
   not the printed names. Same branch: HU-09 correction (review of #41) and `docs/diagramas` (cherry-pick of de033a1, then
   brought to the real current state; keep it in sync when a story changes routes, CI or the branch model).
+- HU-06 (2026-12-02): `GET /api/shipments?stage=<exact name>&offset=N` (`contracts/hu06-list-by-stage.md`), operator-only,
+  read-only, no migration, no gateway change, flat 401 (`RequireAuth`). One parameterized query on the `shipments.stage`
+  projection, `ORDER BY created_at DESC, code DESC`, 20 per page with HU-07's `offset`/`nextOffset`; validation order
+  401, 403 `FORBIDDEN` "You do not have permission to see that list", 400 `INVALID_STAGE` "This stage does not exist"
+  with `validStages` (six, journey order; exact case-sensitive names as HU-03), 400 `INVALID_REQUEST` (HU-07 offset
+  message); empty page message "There are no shipments in that stage" on every empty page (HU-07 convention). The
+  customer is not returned. These were lead decisions from existing conventions, to be confirmed by the human in the
+  PR; "Stage without shipments" runs in the `@empty-db` pass (lead decision from HU-09 practice). MFE view
+  `/shipments/by-stage` from an operator-only dashboard link. Ships in `release/v0.9.0-list-by-stage`; deploy
+  validation skipped by human decision.
 ## Conventions
 - PR title (2026-11-21): `<type>(<scope>): <gitmoji> <short description> [agent:role]`, scope `HU-xx` or an area;
   mapping in hubx-lead step 10. Commits keep their own format below.
@@ -278,6 +288,14 @@
   `headRefOid` both matched local HEAD (`230d606`), so the branch was current; the lead recreated it as PR #43 from the
   same SHA rather than reopening. Before recreating a PR, verify the remote head and then update every current-PR
   reference (backlog, `pr.md`, `tasks.md`), leaving historical review references to the old number intact.
+- HU-06 (2026-12-02): shared backlog sentences keep colliding ("they see an empty list" HU-06/HU-07, `no shipment exists
+  in the stage "..."` HU-06/HU-09). QA moved both to `common.steps.ts` in the red phase, dispatching on
+  `response.url()`; check every new feature's sentences against `common.steps.ts` before writing a story steps file.
+- HU-06 (2026-12-02): fixtures that create many shipments sign in once and reuse the token; `prepareShipment` signs in
+  per shipment and would trip the 10/min sign-in limit outside the integration run.
+- HU-06 (2026-12-02): in Claude Code the lead's guard denies `cat`, `grep`, `ls`, `cd` and chained or multi-line
+  commands (one `-m` per paragraph in `git commit`); subagents were denied `grep`/`ls`/`python3` and used Read instead.
+  No subagent was blocked on a command it needed.
 ## Pending
 - If a subagent is blocked on a concrete shell command, add that exact command to its rules in a separate tooling PR
   (devops in #32 is the precedent); never restore a `shell "*" allow` in the repository. The HU-10 local override is
@@ -285,10 +303,15 @@
 - HU-03 (PR #23) was merged straight into `main` on 2026-11-24, not through a release branch: it has no version tag of
   its own and did not pass through staging; Render's autodeploy of `main` already serves it. The next tag on `main`
   (v0.3.3) includes it.
-- Story 011 (gateway hardening, `release/v0.8.0-gateway-hardening`): before the first staging smoke a human sets the two
-  `RATELIMIT_*` variables to 10000 by hand on `hubx-gw-stg` (the staging Blueprint reads `main`). Then push, deploy
-  validation, `deploy.md` and PR.
 - Story 011 low findings (its qa-report): no `ReadTimeout` in the gateway (F3); JWT accepts any HMAC algorithm (F5).
 - hubx-api `main.go` loads `internal/config` but still reads the port from `PORT` directly (works on Render).
 - 0002_seed_ledger: shipments in later stages with chained updates (owner C).
+- HU-06 low findings (its qa-report): `govulncheck -C hubx-api` reports 1 vulnerability in a required module that the
+  code does not call (module not identified; backend-go to identify and bump); no HU-06 scenario sends a missing or
+  expired token (401 checked by code reading; HU-01 covers expired sessions).
+- HU-06 human confirmations pending in its PR: customer not shown, no-shipments message on every empty page, exact
+  case-sensitive stage names, `@empty-db` for "Stage without shipments", MFE "Next 20" appends the next group.
+- Story 011 staging limits (its PR #56 and release v0.8.0 are merged, `e74b295`; only this part stays open): confirm the
+  human set both `RATELIMIT_*` to 10000 by hand on `hubx-gw-stg` (the staging Blueprint reads `main`); HU-06 creates 45 + 45 shipments
+  on the staging smoke (one operator token each, under 120/min only if the rest of the suite leaves room).
 - Pre-existing MFE warnings: `act(...)` warnings in `Dashboard.test.tsx` (RecordUpdateContainer) and `StageCounts.test.tsx`.

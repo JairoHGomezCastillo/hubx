@@ -46,6 +46,16 @@ export function Dashboard() {
                 Shipment count by stage
               </a>
               <a
+                href="/shipments/by-stage"
+                className="button button-secondary"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateTo('/shipments/by-stage');
+                }}
+              >
+                Shipments by stage
+              </a>
+              <a
                 href="/download-evidence"
                 className="button button-secondary"
                 onClick={(e) => {

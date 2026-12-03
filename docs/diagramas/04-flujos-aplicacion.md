@@ -1,8 +1,8 @@
 # 04 · Flujos de la aplicación
 
 Secuencias de las historias implementadas. Todas pasan por el gateway (`/api`), que valida el JWT; la API
-exige el secreto del gateway, valida el JWT otra vez (principio II) y aplica las reglas de negocio. HU-06 y
-HU-08 no están implementadas.
+exige el secreto del gateway, valida el JWT otra vez (principio II) y aplica las reglas de negocio. HU-08 no
+está implementada; HU-06 está en revisión para v0.9.0.
 
 ## HU-01 · Iniciar sesión
 
@@ -117,7 +117,7 @@ sequenceDiagram
     end
 ```
 
-## HU-07 / HU-09 / HU-10 · Asignados, conteos y evidencia
+## HU-06 / HU-07 / HU-09 / HU-10 · Listado por etapa, asignados, conteos y evidencia
 
 ```mermaid
 sequenceDiagram
@@ -125,6 +125,11 @@ sequenceDiagram
     actor OP as Operador
     participant GW as hubx-gw
     participant API as hubx-api
+
+    OP->>GW: GET /api/shipments?stage=X&offset=N
+    GW->>API: reverse proxy
+    API-->>OP: 200 envíos en la etapa X, de a 20, el creado más recientemente primero
+    API-->>OP: 400 INVALID_STAGE con las seis etapas válidas
 
     S->>GW: GET /api/assigned-shipments?offset=N
     GW->>API: reverse proxy

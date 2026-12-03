@@ -68,6 +68,8 @@ export interface UpdateWorld extends HubxWorld {
   // Customer that owns the shipment created by a fixture; used to choose a
   // genuinely different demo customer for the "cannot see" scenario.
   fixtureCustomerEmail?: string;
+  // Stage the scenario is about (HU-06 "that stage"); set by the Givens that name it.
+  targetStage?: string;
 }
 
 // Demo data from migration 0001, not production secrets. Overridable in CI.
@@ -358,6 +360,27 @@ Then(/^they are told that no shipment exists with that code$/, async function (t
   } else {
     throw new Error(`Step "they are told that no shipment exists with that code" called on unexpected URL: ${url}`);
   }
+});
+
+// Shared by HU-06 (stage list) and HU-09 (stage counts): "no shipment exists in the stage ...". In the @empty-db
+// pass the database was truncated before the scenario, so the Given only records the stage and signs in. It does
+// not call the endpoint under test to verify the precondition.
+Given(/^no shipment exists in the stage "([^"]+)"$/, async function (this: UpdateWorld, stage: string) {
+  this.targetStage = stage;
+  await signInAs(this, 'operator');
+});
+
+// Shared by HU-06 (shipments by stage) and HU-07 (assigned shipments): the backlog uses the same sentence. The
+// response body of both stories has a `shipments` array, so one definition reads it from whichever response is current.
+Then('they see an empty list', async function (this: UpdateWorld) {
+  expect(this.response, 'HTTP response object').toBeDefined();
+  const route = this.response!.url().includes('/assigned-shipments')
+    ? 'GET /api/assigned-shipments'
+    : 'GET /api/shipments';
+  expect(this.response!.status(), `${route} status`).toBe(200);
+  const body = (await this.response!.json()) as { shipments?: unknown[] };
+  expect(Array.isArray(body.shipments), `${route}: shipments is an array`).toBe(true);
+  expect(body.shipments, `${route}: number of shipments`).toHaveLength(0);
 });
 
 // Shared by HU-07 (assigned shipments) and HU-09 (stage counts): the backlog uses the same sentence for a role

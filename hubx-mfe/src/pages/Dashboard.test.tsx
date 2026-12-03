@@ -100,6 +100,28 @@ describe('Dashboard', () => {
     expect(screen.queryByRole('region', { name: /my assigned shipments/i })).not.toBeInTheDocument();
   });
 
+  it('shows the "Shipments by stage" link only for operators', async () => {
+    const { unmount } = render(
+      <AuthProvider>
+        <Dashboard />
+      </AuthProvider>,
+    );
+    const link = screen.getByRole('link', { name: /^Shipments by stage$/ });
+    expect(link).toHaveAttribute('href', '/shipments/by-stage');
+    unmount();
+
+    for (const role of ['ground partner', 'customer'] as const) {
+      authService.setToken(signedInToken(role));
+      const view = render(
+        <AuthProvider>
+          <Dashboard />
+        </AuthProvider>,
+      );
+      expect(screen.queryByRole('link', { name: /^Shipments by stage$/ })).not.toBeInTheDocument();
+      view.unmount();
+    }
+  });
+
   it('does not show assigned shipments section for customers', async () => {
     authService.setToken(signedInToken('customer'));
 

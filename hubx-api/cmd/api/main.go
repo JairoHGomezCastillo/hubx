@@ -120,6 +120,11 @@ func main() {
 	stageCounter := domainshipment.NewStageCounter(stageCountRepo)
 	shipment.RegisterStageCounts(mux, authMiddleware.RequireAuth, stageCounter)
 
+	// HU-06: list shipments by stage uses the flat-body RequireAuth (operator-only).
+	stageLister := domainshipment.NewStageLister(domainshipment.NewPostgresStageListRepository(domainshipment.NewDB(db)))
+	shipment.RegisterStageList(mux, authMiddleware.RequireAuth, stageLister,
+		shipment.NewClaimsPrincipalSource())
+
 	// HU-10: evidence is read-only, operator-only and uses the flat-body
 	// RequireAuth, so the gateway needs no change for this route.
 	evidenceReader := domaineEvidence.NewReader(shipmentRepo, ledgerRepo, shipmentRepo)

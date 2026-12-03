@@ -58,14 +58,7 @@ Given(
   },
 );
 
-Given(/^no shipment exists in the stage "([^"]+)"$/, async function (this: StageCountWorld, stage: string) {
-  // @empty-db pass: after truncation, no shipment exists anywhere. This Given is a documented no-op
-  // that relies on the empty pass having truncated the DB. We cannot call the endpoint here to verify
-  // the precondition because the endpoint is not implemented yet (red phase).
-  // In verify phase, if needed, we can assert the precondition, but only if it does not depend on the
-  // endpoint under test being implemented.
-  await signInAs(this, 'operator');
-});
+// `no shipment exists in the stage "..."` lives in common.steps.ts (shared with HU-06).
 
 Given(/^no shipment exists yet$/, async function (this: StageCountWorld) {
   // @empty-db pass: scripts/test-integration.sh runs pass 2 with --tags '@empty-db' after truncating
