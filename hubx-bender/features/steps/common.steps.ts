@@ -70,6 +70,9 @@ export interface UpdateWorld extends HubxWorld {
   fixtureCustomerEmail?: string;
   // Stage the scenario is about (HU-06 "that stage"); set by the Givens that name it.
   targetStage?: string;
+  // Stage a HU-08 fixture left the shipment in; its presence makes "the shipment keeps its stage" read the stage
+  // instead of probing the next update (that probe would advance the shipment and is HU-03's technique).
+  incidentStage?: string;
 }
 
 // Demo data from migration 0001, not production secrets. Overridable in CI.
@@ -177,7 +180,14 @@ export async function assertError(
 export function roleForActor(actor: string): Role {
   const text = actor.toLowerCase();
   if (text.includes('customer')) return 'customer';
-  if (text.includes('ground partner') || text.includes('the partner') || text.includes('first partner')) return 'ground partner';
+  if (
+    text.includes('ground partner') ||
+    text.includes('the partner') ||
+    text.includes('first partner') ||
+    text.includes('that partner')
+  ) {
+    return 'ground partner';
+  }
   if (text.includes('operator')) return 'operator';
   throw new Error(`Cannot map actor "${actor}" to a demo role`);
 }
@@ -197,6 +207,10 @@ export function emailForActor(world: UpdateWorld, actor: string): string {
     return world.fixtureCustomerEmail === OTHER_CUSTOMER_EMAIL
       ? DEMO_CREDENTIALS.customer
       : OTHER_CUSTOMER_EMAIL;
+  }
+  // HU-08: "that partner" is the partner the Given assigned the shipment to.
+  if (text === 'that partner') {
+    return world.assignedPartnerEmail ?? DEMO_CREDENTIALS['ground partner'];
   }
   // HU-07: "the first partner" and "the partner" map to rapido@hubx.co
   if (text.includes('first partner') || text === 'the partner') {
@@ -318,6 +332,29 @@ export async function assertStageUnchanged(world: UpdateWorld): Promise<void> {
   const probe = await postUpdate(world, world.shipmentCode!, next!, partnerId);
   expect(probe.status(), `projection still at "${stage}": the next legitimate update must be accepted`).toBe(201);
 }
+
+// Shared by HU-03 and HU-08: the backlog uses the same sentence. One definition, dispatching on the context:
+// HU-08 fixtures set incidentStage and the stage is read back; HU-03 keeps its probe of the next legitimate update.
+Then(/^the shipment keeps its stage$/, async function (this: UpdateWorld) {
+  if (this.incidentStage === undefined) {
+    await assertStageUnchanged(this);
+    return;
+  }
+  const stage = this.incidentStage;
+  if (this.page) {
+    // @e2e: the shipment's row in the assigned list still shows the same stage.
+    const row = this.ui.getByRole('row').filter({ hasText: this.shipmentCode! });
+    await expect(row, `row of ${this.shipmentCode} still lists the stage`).toContainText(stage, { timeout: 15_000 });
+    return;
+  }
+  // API: read the stage after the report (GET traceability as the signed-in participant), not only the 201 body.
+  const response = await this.api.get(`/api/shipments/${encodeURIComponent(this.shipmentCode!)}/traceability`, {
+    headers: authHeader(this),
+  });
+  expect(response.status(), 'GET traceability after the report').toBe(200);
+  const body = (await response.json()) as { stage?: string };
+  expect(body.stage, 'shipment stage after the report').toBe(stage);
+});
 
 // ---------------------------------------------------------------------------
 // Shared steps for HU-04 and HU-05

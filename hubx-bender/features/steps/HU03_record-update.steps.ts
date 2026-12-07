@@ -2,7 +2,6 @@ import { Given, Then, When } from '@cucumber/cucumber';
 import { expect } from '@playwright/test';
 import {
   assertError,
-  assertStageUnchanged,
   DEMO_CREDENTIALS,
   DEMO_PASSWORD,
   groundPartnerId,
@@ -216,6 +215,4 @@ Then(/^they are told they must name the ground partner responsible for the deliv
 // HU01_sign_in.steps.ts branches on hu03ExpiredSession to assert HU-03's nested
 // SESSION_EXPIRED body instead of HU-01's flat UNAUTHORIZED body.
 
-Then(/^the shipment keeps its stage$/, async function (this: UpdateWorld) {
-  await assertStageUnchanged(this);
-});
+// "the shipment keeps its stage" lives in common.steps.ts (shared with HU-08).
