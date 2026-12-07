@@ -144,6 +144,16 @@
   PR; "Stage without shipments" runs in the `@empty-db` pass (lead decision from HU-09 practice). MFE view
   `/shipments/by-stage` from an operator-only dashboard link. Ships in `release/v0.9.0-list-by-stage`; deploy
   validation skipped by human decision.
+- HU-08 (2026-12-06): `POST /api/shipments/{code}/incidents` (`contracts/hu08-report-incident.md`), flat 401
+  (`RequireAuth`), no gateway change. Human decisions in `clarify` (Q1-Q6): incidents are a separate append-only table
+  (`0003_incidents.sql`, trigger rejects UPDATE/DELETE), no fingerprint, no chain, own repository (`internal/incident`,
+  not `LedgerRepository`), stage unchanged, not in HU-05 nor HU-10; one 403 `NOT_RESPONSIBLE` for every non-responsible
+  caller, unassigned stage and unknown code; order 401, 403, 409 `SHIPMENT_DELIVERED`, 400; description trimmed, then
+  counted in code points (1-500), stored trimmed; nobody reads incidents (HU-11); reply carries code, description,
+  author, `reportedAt`, current stage. The insert re-checks partner and stage under `FOR SHARE`. MFE: "Report incident"
+  on each HU-07 row. `make test-integration` truncates `incidents, updates, shipments` and exports
+  `BENDER_DB_CHECKS=1`, which enables a local-only psql count in "the incident is not recorded"; deployed smoke never
+  sets it. Ships in `release/v0.10.0-report-incident`; deploy validation skipped by human decision.
 ## Conventions
 - PR title (2026-11-21): `<type>(<scope>): <gitmoji> <short description> [agent:role]`, scope `HU-xx` or an area;
   mapping in hubx-lead step 10. Commits keep their own format below.
@@ -151,7 +161,7 @@
   1.3.0) hubx-lead commits, pushes the story branch and opens the PR without confirmation; no agent merges.
 - Test names: `HUxx_<scenario>`.
 - Tasks in `tasks.md` are marked `- [x]` only by hubx-lead, citing the subagent evidence.
-- Migration numbers (reserve here before using): 0001 baseline with demo users (HU-01), 0002_seed_ledger (C, after the fingerprint formula is in `contracts/`).
+- Migration numbers (reserve here before using): 0001 baseline with demo users (HU-01), 0002_seed_ledger (C, after the fingerprint formula is in `contracts/`, still reserved), 0003_incidents (HU-08). The runner applies any unapplied version in order; gaps are allowed.
 
 ## Lessons
 - Subagent delivery must be compared with `git status --short` and `git diff --stat` before and after, not by file names only.
@@ -296,6 +306,14 @@
 - HU-06 (2026-12-02): in Claude Code the lead's guard denies `cat`, `grep`, `ls`, `cd` and chained or multi-line
   commands (one `-m` per paragraph in `git commit`); subagents were denied `grep`/`ls`/`python3` and used Read instead.
   No subagent was blocked on a command it needed.
+- HU-08 (2026-12-06): a new table with a foreign key to `shipments` breaks `TRUNCATE updates, shipments` in
+  `scripts/test-integration.sh`; check every TRUNCATE when a migration adds a referencing table.
+- HU-08 (2026-12-06): in Claude Code the guards denied `gofmt -l` to backend-go, qa-seguridad and the lead, `gosec` and
+  `govulncheck` to backend-go, `bash -n` to devops, and `make agents-zones` / `node scripts/check-agent-zones.mjs` to the
+  lead. qa-seguridad ran gosec and govulncheck. Formatting stayed unverified by any agent.
+- HU-08 (2026-12-06): backend-go reported that it wrote the code before its unit tests (constitution V). Its report was
+  honest; the lead recorded the deviation in pr.md instead of rewriting history. Remind backend-go in every delegation to
+  show the red run of its first test.
 ## Pending
 - If a subagent is blocked on a concrete shell command, add that exact command to its rules in a separate tooling PR
   (devops in #32 is the precedent); never restore a `shell "*" allow` in the repository. The HU-10 local override is
@@ -309,9 +327,13 @@
 - HU-06 low findings (its qa-report): `govulncheck -C hubx-api` reports 1 vulnerability in a required module that the
   code does not call (module not identified; backend-go to identify and bump); no HU-06 scenario sends a missing or
   expired token (401 checked by code reading; HU-01 covers expired sessions).
-- HU-06 human confirmations pending in its PR: customer not shown, no-shipments message on every empty page, exact
-  case-sensitive stage names, `@empty-db` for "Stage without shipments", MFE "Next 20" appends the next group.
 - Story 011 staging limits (its PR #56 and release v0.8.0 are merged, `e74b295`; only this part stays open): confirm the
   human set both `RATELIMIT_*` to 10000 by hand on `hubx-gw-stg` (the staging Blueprint reads `main`); HU-06 creates 45 + 45 shipments
   on the staging smoke (one operator token each, under 120/min only if the rest of the suite leaves room).
 - Pre-existing MFE warnings: `act(...)` warnings in `Dashboard.test.tsx` (RecordUpdateContainer) and `StageCounts.test.tsx`.
+- HU-08 low findings (its qa-report): no 401 scenario on the incidents route; `FOR SHARE` re-check tested with mocks
+  only (no real concurrent Delivered race); no per-shipment cap on incidents (only the 120/min limit); `gofmt -l` on the
+  new Go packages not run by anyone (denied); no migrate test for 0003. Add `gofmt -l` to an agent's allowed commands
+  in a tooling PR.
+- HU-08 human confirmations pending in its PR: the `BENDER_DB_CHECKS` environment flag instead of a tag (lead's
+  reading of "tag them so they never run in a deployed smoke"), and the backend-go test-first deviation.

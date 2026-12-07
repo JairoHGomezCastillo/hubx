@@ -36,7 +36,7 @@ npm --prefix hubx-bender ci && npm --prefix hubx-mfe ci
 make up                                   # PostgreSQL, migrations, API and gateway
 curl -s http://localhost:8080/health      # gateway
 curl -s http://localhost:8080/api/health  # API through the gateway
-make test-integration                     # isolated clean stack + hubx-bender (then an @empty-db pass on emptied shipments), then tear down
+make test-integration                     # isolated clean stack + hubx-bender (then an @empty-db pass on emptied incidents, updates and shipments), then tear down
 make down
 ```
 
@@ -79,6 +79,11 @@ Story 011 (gateway hardening, released in v0.8.0): security headers, allow-list 
 rate limiting per signed-in user (120/min) and per sign-in email (10/min) at the gateway
 ([contract](contracts/gateway-perimeter.md)). Limits are in memory per gateway instance. Diagrams of the current state:
 [`docs/diagramas/`](docs/diagramas/README.md).
+
+HU-08 (Report an incident, in review for v0.10.0): the ground partner assigned to a shipment in Assigned to partner or
+Out for delivery reports an incident (1-500 characters) from the "Report incident" action of their assigned shipments
+([contract](contracts/hu08-report-incident.md)). Incidents live in their own append-only table (migration `0003`), outside
+the ledger: no fingerprint, the stage does not change, and nobody reads them yet (HU-11).
 
 ## How we work
 
@@ -187,4 +192,5 @@ Free services sleep after inactivity: open the three URLs a few minutes before a
 `v0.2.0` HU-01 Sign in, `v0.3.0` HU-02 Create a shipment, `v0.3.3` HU-03 Record an update, `v0.4.0` HU-04 View
 traceability, HU-05 Verify integrity and the UI refresh, `v0.6.0` HU-07 View my assigned shipments, `v0.7.0` HU-09
 View the count by stage and HU-10 Download evidence, `v0.8.0` story 011 gateway hardening (GitHub Releases, tagged by
-CI). HU-06 List shipments by stage is in review for `v0.9.0` (PR #58 into `release/v0.9.0-list-by-stage`).
+CI), `v0.9.0` HU-06 List shipments by stage. HU-08 Report an incident is in review for `v0.10.0` (PR into
+`release/v0.10.0-report-incident`).
