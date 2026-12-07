@@ -33,7 +33,9 @@ the HU-08 scenarios run there and skip only the local psql check, which needs `B
 - gosec (qa-seguridad): `gosec ./hubx-api/... ./hubx-gw/...` → `Files : 96`, `Lines : 9559`, `Nosec : 2`, `Issues : 0`
 - govulncheck (qa-seguridad): hubx-api `No vulnerabilities found.` (plus the pre-existing note of 1 vulnerability in a
   required module the code does not call, unchanged since HU-06); hubx-gw `No vulnerabilities found.`
-- make agents-zones: AGENTS_ZONES_RESULT
+- make agents-zones (run by devops after the closing commit 8c7ef76; denied to hubx-lead):
+  `make agents-zones BASE=origin/release/v0.10.0-report-incident` → `agent zones ok
+  (origin/release/v0.10.0-report-incident..HEAD)`
 - speckit.analyze (hubx-lead, manual pass of spec, plan, tasks and code): deviations
   1. **Constitution V (test-first): backend-go reported that it wrote the production code before its unit tests**; the
      tests pass and qa-seguridad judged their coverage of the validation order adequate, but no red run exists for them.
@@ -46,7 +48,8 @@ the HU-08 scenarios run there and skip only the local psql check, which needs `B
      through the gateway and only the psql count is local. Human to confirm this reading.
   5. The MFE form opens below the assigned shipments table, not inside the row (plan said "opening the form for that
      shipment"); the row keeps its stage text, as the `@e2e` checks.
-  6. `make agents-zones`, `bash -n` (devops) and `git show` were denied to the roles that tried them; see below.
+  6. `bash -n` (devops) and `make agents-zones` (hubx-lead) were denied to the roles that tried them; devops ran the
+     zones check instead (see above).
 - qa-report.md: `specs/008-report-incident/qa-report.md` (4 low findings, none critical or high: govulncheck note
   unchanged; test-first deviation and gofmt unverified; no 401 scenario on the route, mocked-only `FOR SHARE` race, no
   DB assertion after a 201; no per-shipment cap on incidents beyond 120/min)
