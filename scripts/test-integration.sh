@@ -2,7 +2,7 @@
 # Integration run on a clean, isolated stack: PostgreSQL + migrations + API + gateway + MFE, then hubx-bender
 # (Cucumber: API scenarios through the gateway, @e2e scenarios in a browser through the MFE), then everything is
 # removed (containers and the database volume). Exit code = non-zero if either Cucumber pass fails.
-# Flow: (1) run Cucumber excluding @empty-db; (2) truncate shipments and updates tables; (3) run Cucumber with @empty-db.
+# Flow: (1) run Cucumber excluding @empty-db; (2) truncate incidents, updates and shipments tables; (3) run Cucumber with @empty-db.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -52,21 +52,21 @@ set +a
 
 # Pass 1: Run Cucumber excluding @empty-db scenarios.
 echo "Running Cucumber pass 1 (excluding @empty-db)..."
-if ! BENDER_BASE_URL=http://localhost:8080 BENDER_LIMITED_BASE_URL=http://localhost:8090 BENDER_UI_URL="http://localhost:$ui_port" JWT_SECRET="$JWT_SECRET" \
+if ! BENDER_BASE_URL=http://localhost:8080 BENDER_LIMITED_BASE_URL=http://localhost:8090 BENDER_UI_URL="http://localhost:$ui_port" JWT_SECRET="$JWT_SECRET" BENDER_DB_CHECKS=1 \
   npm --prefix hubx-bender run test -- --tags "not @empty-db"; then
   exit_code=1
 fi
 
-# Pass 2: Truncate shipments and updates, then run @empty-db scenarios.
+# Pass 2: Truncate incidents, updates and shipments, then run @empty-db scenarios.
 echo ""
-echo "Truncating shipments and updates tables..."
-"${compose[@]}" exec -T postgres psql -U hubx -d hubx -v ON_ERROR_STOP=1 -c "TRUNCATE updates, shipments;" || {
+echo "Truncating incidents, updates and shipments tables..."
+"${compose[@]}" exec -T postgres psql -U hubx -d hubx -v ON_ERROR_STOP=1 -c "TRUNCATE incidents, updates, shipments;" || {
   echo "Failed to truncate tables" >&2
   exit_code=1
 }
 
 echo "Running Cucumber pass 2 (@empty-db)..."
-if ! BENDER_BASE_URL=http://localhost:8080 BENDER_LIMITED_BASE_URL=http://localhost:8090 BENDER_UI_URL="http://localhost:$ui_port" JWT_SECRET="$JWT_SECRET" \
+if ! BENDER_BASE_URL=http://localhost:8080 BENDER_LIMITED_BASE_URL=http://localhost:8090 BENDER_UI_URL="http://localhost:$ui_port" JWT_SECRET="$JWT_SECRET" BENDER_DB_CHECKS=1 \
   npm --prefix hubx-bender run test -- --tags "@empty-db"; then
   exit_code=1
 fi
