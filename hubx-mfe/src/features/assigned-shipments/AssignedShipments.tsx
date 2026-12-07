@@ -5,11 +5,17 @@
  */
 
 import { useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
 import type { AssignedShipmentsResponse } from '../../services/shipmentService';
 
 export interface AssignedShipmentsProps {
   onLoadAssignedShipments: (offset: number) => Promise<AssignedShipmentsResponse>;
   onSessionExpired: () => void;
+  /**
+   * HU-08: when given, each row gets a "Report incident" button that opens this form below the table.
+   * The form is not rendered inside a row, so each shipment keeps exactly one row.
+   */
+  renderReportIncident?: (shipmentCode: string, close: () => void) => ReactNode;
 }
 
 type LoadState =
@@ -25,9 +31,14 @@ function formatDate(isoString: string): string {
   return `${year}-${month}-${day}`;
 }
 
-function AssignedShipments({ onLoadAssignedShipments, onSessionExpired }: AssignedShipmentsProps) {
+function AssignedShipments({
+  onLoadAssignedShipments,
+  onSessionExpired,
+  renderReportIncident,
+}: AssignedShipmentsProps) {
   const [state, setState] = useState<LoadState>({ kind: 'loading' });
   const [loadingMore, setLoadingMore] = useState(false);
+  const [reportingCode, setReportingCode] = useState<string | null>(null);
 
   useEffect(() => {
     const loadInitial = async () => {
@@ -100,6 +111,11 @@ function AssignedShipments({ onLoadAssignedShipments, onSessionExpired }: Assign
                 <th>Flight</th>
                 <th>Weight</th>
                 <th>Assigned</th>
+                {renderReportIncident && (
+                  <th>
+                    <span className="visually-hidden">Actions</span>
+                  </th>
+                )}
               </tr>
             </thead>
             <tbody>
@@ -112,10 +128,25 @@ function AssignedShipments({ onLoadAssignedShipments, onSessionExpired }: Assign
                   <td>{shipment.flight}</td>
                   <td>{shipment.weightKg} kg</td>
                   <td>{formatDate(shipment.assignedAt)}</td>
+                  {renderReportIncident && (
+                    <td>
+                      <button
+                        type="button"
+                        className="button button-secondary"
+                        onClick={() => setReportingCode(shipment.code)}
+                      >
+                        Report incident
+                      </button>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
           </table>
+
+          {renderReportIncident && reportingCode !== null && (
+            <div key={reportingCode}>{renderReportIncident(reportingCode, () => setReportingCode(null))}</div>
+          )}
 
           {state.data.nextOffset !== null && (
             <button
