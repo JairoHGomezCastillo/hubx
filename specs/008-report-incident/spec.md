@@ -6,7 +6,7 @@
 
 **Created**: 2026-12-06
 
-**Status**: Draft, waiting for clarification
+**Status**: Clarified
 
 **Input**: Backlog HU-08 (Report an incident)
 
@@ -105,10 +105,14 @@ is recorded.
 ### Edge Cases
 
 - Incidents are accepted only in Assigned to partner and Out for delivery (backlog HU-08, decision O3). A shipment in
-  Created, In flight or At destination airport has no responsible ground partner yet: [NEEDS CLARIFICATION: Q2].
-- A code that matches no shipment, or a shipment the caller cannot see: same answer as a shipment that does not exist
-  (cross-cutting rule 4). [NEEDS CLARIFICATION: Q2, which answer].
-- Length and emptiness of the description: [NEEDS CLARIFICATION: Q3].
+  Created, In flight or At destination airport has no responsible ground partner yet: the caller is told that only the
+  ground partner responsible for the shipment can report incidents (Clarification Q2).
+- A code that matches no shipment, or a shipment the caller cannot see: the same answer as above, so the reply never
+  reveals whether the shipment exists (cross-cutting rule 4, Clarification Q2).
+- A non-responsible caller on a delivered shipment gets the responsibility answer, not the delivered one (order of the
+  checks, Clarification Q2).
+- A description with surrounding whitespace is trimmed before counting; one made only of whitespace is empty; accented
+  letters count as one character each (Clarification Q3).
 - Session older than one hour: the partner is asked to sign in again and nothing is recorded (cross-cutting rule 1).
 - The shipment is delivered while the partner is writing the incident: the incident is judged against the stage at the
   moment it is recorded.
@@ -131,11 +135,17 @@ is recorded.
 - **FR-007**: Anyone other than the ground partner assigned to the shipment (another ground partner, an operator, a
   customer) MUST be told that only the ground partner responsible for the shipment can report incidents.
 - **FR-008**: A rejected request MUST record nothing.
-- **FR-009**: A recorded incident MUST never be modified or deleted. [NEEDS CLARIFICATION: Q1, how it relates to the
-  traceability chain].
+- **FR-009**: A recorded incident MUST never be modified or deleted. It is a separate record, not part of the
+  traceability chain: it has no fingerprint, it is not counted by the integrity check (HU-05) and it is not in the
+  evidence (HU-10) (Clarification Q1).
 - **FR-010**: A session older than one hour MUST be rejected (cross-cutting rule 1).
-- **FR-011**: Viewing incidents is out of scope (HU-11, reserve story). [NEEDS CLARIFICATION: Q4].
-- **FR-012**: Interface text is in English.
+- **FR-011**: Nobody can read incidents in this story (HU-11, reserve story). After a successful report the partner
+  sees the recorded incident: shipment code, description, author (identity, name, role), recorded date and the
+  shipment's current stage (Clarification Q4).
+- **FR-012**: Interface text is in English, with the messages of Clarification Q5.
+- **FR-013**: The description is trimmed, counted in characters (not bytes) and stored trimmed (Clarification Q3).
+- **FR-014**: A ground partner reaches "Report incident" from each shipment in their assigned shipments (Clarification
+  Q6).
 
 ### Key Entities
 
@@ -155,7 +165,31 @@ is recorded.
 
 ## Clarifications
 
-Pending: see the questions reported to the human (Q1 to Q6). Answers are recorded here before `plan`.
+### Session 2026-12-06
+
+Human decisions (answers to the lead's questions Q1 to Q6).
+
+- Q1: Where do incidents live relative to the traceability chain? → A: a separate record that can only grow. An
+  incident is never modified or deleted, has no fingerprint, is not chained and is not an update; the shipment keeps its
+  stage. Incidents are not part of the integrity check (HU-05) nor of the traceability evidence (HU-10).
+- Q2: What is told to a caller who is not the responsible partner, for a shipment without a partner yet, or for a code
+  that matches no shipment? → A: one single answer, "only the ground partner responsible for the shipment can report
+  incidents", for any caller who is not the assigned partner (operator, customer, another partner), for shipments in
+  Created, In flight or At destination airport, and for unknown codes (cross-cutting rule 4). Order of the checks:
+  session, responsibility, delivered shipment, description.
+- Q3: How are the 500 characters counted? → A: surrounding whitespace is removed first, then characters are counted
+  (not bytes; "Rápido" is 6). A description made only of whitespace is empty. The trimmed text is what is stored. The web
+  application counts the same way.
+- Q4: What does the partner see, and can anyone read incidents? → A: nobody can read incidents in this story (HU-11 stays
+  in reserve). After reporting, the partner sees the recorded incident: shipment code, description, author (identity,
+  name, role), the date HUBX recorded it, and the shipment's current stage. "The incident is not recorded" is shown by
+  the rejection with no incident in the reply; tests on the local environment may also confirm it against the stored
+  data, never in a deployed environment.
+- Q5: Exact messages? → A: "Only the ground partner responsible for the shipment can report incidents", "Describe the
+  problem", "The description cannot exceed 500 characters", "Incidents are not accepted on delivered shipments", and
+  "Incident recorded" on success.
+- Q6: Where does the partner report it? → A: a "Report incident" action on each shipment of their assigned shipments
+  (HU-07). The browser scenario is a literal copy of "Valid incident at each accepted stage".
 
 ## Assumptions
 
