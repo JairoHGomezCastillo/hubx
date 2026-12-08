@@ -9,7 +9,10 @@ Todo acceso al ledger pasa por la interfaz `LedgerRepository`.
 ## Modelo de dominio
 
 Tablas `users`, `shipments` y `updates` (migración `0001`). `stage` y `assigned_partner_id` del envío son
-una proyección del ledger para lecturas rápidas. Las incidencias (HU-08) no existen todavía.
+una proyección del ledger para lecturas rápidas. Las incidencias (HU-08) viven en su propia tabla
+`incidents` (migración `0003`), fuera del ledger: sin huella ni encadenamiento, no cambian la etapa, no
+entran en la verificación (HU-05) ni en la evidencia (HU-10), y un trigger rechaza `UPDATE` y `DELETE`.
+Solo el socio asignado las reporta, en "Asignado a socio" o "En reparto"; nadie las consulta aún (HU-11).
 
 ```mermaid
 classDiagram
@@ -53,6 +56,13 @@ classDiagram
     Avance "0..1" --> "0..1" Avance : huellaPrevia encadena
     LedgerRepository ..> Avance : administra
     Usuario "1" --> "*" Avance : responsable
+    class Incidencia {
+        +descripcion: 1 a 500 caracteres
+        +autorId (socio asignado)
+        +fecha
+    }
+    Envio "1" --> "*" Incidencia : registra (fuera del ledger)
+    Usuario "1" --> "*" Incidencia : autor
 ```
 
 `Append` inserta el avance y actualiza la proyección del envío en una sola transacción. Un trigger de

@@ -19,9 +19,9 @@ Reconciled with GitHub (merged PRs and release tags) by hubx-lead at the start o
 | HU-03 | Record update | Released v0.3.3; scenario fixes released v0.4.0 | 003-record-update-sync, 003-record-update-fix | #23, #27 |
 | HU-04 | View traceability | Released v0.4.0 | 004-view-traceability | #30 |
 | HU-05 | Verify integrity | Released v0.4.0 | 005-verify-integrity | #33 |
-| HU-06 | List by stage | In review (PR #58) | 006-list-by-stage | #58 |
+| HU-06 | List by stage | Released v0.9.0 | 006-list-by-stage | #58 |
 | HU-07 | View assigned | Released v0.6.0 | 007-view-assigned | #39, #44 |
-| HU-08 | Report incident | Backlog | - | - |
+| HU-08 | Report incident | In review (PR #61) | 008-report-incident | #61 |
 | HU-09 | View count | Released v0.7.0 | 009-view-count-by-stage | #41, #53 |
 | HU-10 | Download evidence | Released v0.7.0 | 010-download-evidence | #40, #43 |
 
