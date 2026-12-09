@@ -17,7 +17,9 @@ import (
 	"hubx-api/internal/handlers/auth"
 	evidencehandler "hubx-api/internal/handlers/evidence"
 	"hubx-api/internal/handlers/health"
+	incidenthandler "hubx-api/internal/handlers/incident"
 	"hubx-api/internal/handlers/shipment"
+	domainincident "hubx-api/internal/incident"
 	"hubx-api/internal/ledger"
 	domainshipment "hubx-api/internal/shipment"
 )
@@ -129,6 +131,12 @@ func main() {
 	// RequireAuth, so the gateway needs no change for this route.
 	evidenceReader := domaineEvidence.NewReader(shipmentRepo, ledgerRepo, shipmentRepo)
 	evidencehandler.Register(mux, authMiddleware.RequireAuth, evidenceReader, evidencehandler.NewClaimsPrincipalSource())
+
+	// HU-08: incidents are not updates (no ledger, no fingerprint). Flat-body
+	// RequireAuth, like HU-07; the lookup is the existing shipment repository.
+	incidentReporter := domainincident.NewReporter(shipmentRepo,
+		domainincident.NewPostgresRepository(domainincident.NewDB(db)))
+	incidenthandler.Register(mux, authMiddleware.RequireAuth, incidentReporter, incidenthandler.NewClaimsPrincipalSource())
 
 	// The gateway shared secret guards every route: all legitimate traffic
 	// enters through the gateway, which injects X-Gateway-Secret.

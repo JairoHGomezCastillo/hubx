@@ -23,7 +23,7 @@ flowchart LR
 
     subgraph API["hubx-api · :8081"]
         GUARD["Exige el secreto del gateway<br/>y valida el JWT por su cuenta"]
-        MOD["internal/handlers/* → internal/*<br/>auth · shipment · ledger · evidence"]
+        MOD["internal/handlers/* → internal/*<br/>auth · shipment · ledger · evidence · incident"]
         REPO["LedgerRepository<br/>(interfaz)"]
     end
 
@@ -57,11 +57,11 @@ Vistas desde el navegador; el gateway quita `/api`. Contratos en `contracts/`.
 | `POST /api/shipments/{code}/updates`, `GET /api/ground-partners` | HU-03 |
 | `GET /api/shipments/{code}/traceability` | HU-04 |
 | `GET /api/shipments/{code}/integrity` | HU-05 |
+| `GET /api/shipments?stage=<etapa>&offset=N` | HU-06 |
 | `GET /api/assigned-shipments` | HU-07 |
+| `POST /api/shipments/{code}/incidents` | HU-08 |
 | `GET /api/shipments/stage-counts` | HU-09 |
 | `GET /api/shipments/{code}/evidence` | HU-10 |
-
-HU-06 y HU-08 no están implementadas.
 
 ## Despliegue y configuración por entorno
 
