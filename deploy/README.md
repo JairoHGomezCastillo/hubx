@@ -129,6 +129,7 @@ One-time setup (never paste a secret in a chat or the repo):
    gh api -X PUT repos/JairoHGomezCastillo/hubx/environments/staging >/dev/null
    gh secret set DB_URL --env staging          # paste the Neon staging direct URL, Enter
    gh secret set RENDER_API_KEY --env staging  # paste the Render API key, Enter
+   gh secret set DEMO_PASSWORD --env staging   # paste the demo users password (see "Change the demo users password"), Enter
    gh variable set RENDER_SERVICE_API --env staging --body srv-...
    gh variable set RENDER_SERVICE_GW  --env staging --body srv-...
    gh variable set RENDER_SERVICE_MFE --env staging --body srv-...
@@ -182,6 +183,7 @@ One-time setup (your own browser and terminal; never paste a secret in a chat or
    gh api -X PUT repos/JairoHGomezCastillo/hubx/environments/production >/dev/null
    gh secret set DB_URL --env production          # paste the Neon production direct URL, Enter
    gh secret set RENDER_API_KEY --env production  # the Render API key, Enter
+   gh secret set DEMO_PASSWORD --env production   # the demo users password chosen in "Change the demo users password", Enter
    gh variable set RENDER_SERVICE_API --env production --body srv-...
    gh variable set RENDER_SERVICE_GW  --env production --body srv-...
    gh variable set RENDER_SERVICE_MFE --env production --body srv-...
@@ -195,3 +197,47 @@ One-time setup (your own browser and terminal; never paste a secret in a chat or
 
 Agents never deploy to production: the devops guard denies `gh workflow run deploy.yml*production*`; only the release
 merge (a human decision) or a human from Actions does.
+
+## Change the demo users password (production)
+
+The smoke signs in as the demo users with the password in the GitHub environment secret `DEMO_PASSWORD`. The value
+`Hubx-Demo-2026` is public (it stays in git history) and is burned: it is the local development password only. Production
+must get a different one, set by a human, in this order.
+
+The password is typed only in the Neon SQL editor and in `gh secret set`. Never write it in a file, a chat, a commit or
+a terminal history (do not use `--body`).
+
+**Order (human steps):**
+
+1. **Set `DEMO_PASSWORD` on staging and production**, with the same value in both (see the setup steps above). Staging
+   is reset from production by `deploy.yml`, so it receives the production hash; the secret must match it.
+2. **Change the production password in Neon** (steps below).
+3. **Deploy this branch to staging:** Actions → deploy → Run workflow → `staging`, ref `012-demo-credentials` (or
+   `hotfix/v0.10.1-demo-credentials`). The reset picks up the new hash and the smoke signs in with it.
+4. **Merge the hotfix into `main`.** This tags `v0.10.1` and promotes it to production, where the `@smoke` scenarios sign in
+   with the new password.
+
+**Warning:** between step 2 and step 4, deployments of any branch without this fix fail their sign-in steps, because
+production has the new password and their smoke still uses the old one.
+
+**Steps in the Neon console:**
+
+1. Open the project `hubx` → branch `main` (production) → **SQL Editor**.
+2. Run the extension (idempotent):
+   ```sql
+   CREATE EXTENSION IF NOT EXISTS pgcrypto;
+   ```
+3. Run the update, replacing `<new password>` with the new password (the only place it is typed besides `gh secret set`):
+   ```sql
+   UPDATE users SET password_hash = crypt('<new password>', gen_salt('bf', 12)) WHERE email IN ('operator@hubx.co','rapido@hubx.co','express@hubx.co','ana@hubx.co','andina@hubx.co');
+   ```
+   Expect `UPDATE 5`.
+4. Verify. The prefix only is shown; never print the full hash:
+   ```sql
+   SELECT email, left(password_hash, 7) FROM users WHERE email IN ('operator@hubx.co','rapido@hubx.co','express@hubx.co','ana@hubx.co','andina@hubx.co');
+   ```
+   Expect `$2a$12$` on every row.
+5. Delete the query history entry: the Neon SQL editor keeps a history of run queries, and the entry from step 3 contains
+   the password. Remove it.
+6. Set the same value in GitHub (from your own terminal, hidden input): `gh secret set DEMO_PASSWORD --env production`
+   (the value is read from stdin, not from `--body`), and the same for `--env staging`.
