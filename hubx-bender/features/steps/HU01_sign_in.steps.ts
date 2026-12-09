@@ -2,10 +2,9 @@ import { Given, When, Then, defineParameterType } from '@cucumber/cucumber';
 import { expect } from '@playwright/test';
 import * as crypto from 'crypto';
 import type { HubxWorld } from '../support/world.ts';
-import { assertError } from './common.steps.ts';
+import { assertError, DEMO_PASSWORD, WRONG_PASSWORD } from './common.steps.ts';
 
-// Demo users (from migration 0001_baseline_schema.sql)
-const DEMO_PASSWORD = 'Hubx-Demo-2026';
+// Demo users (from migration 0001_baseline_schema.sql). The password lives only in common.steps.ts.
 
 const USERS = {
   operator: 'operator@hubx.co',
@@ -129,7 +128,7 @@ When(
   'the customer tries to sign in with an incorrect password',
   async function (this: HubxWorld) {
     this.response = await this.api.post('/api/auth/sign-in', {
-      data: { email: USERS.customer, password: 'wrong-password' },
+      data: { email: USERS.customer, password: WRONG_PASSWORD },
     });
   },
 );
@@ -155,7 +154,7 @@ Given('no user exists with the email {string}', function (this: HubxWorld, email
 
 When('a person tries to sign in with that email', async function (this: HubxWorld) {
   this.response = await this.api.post('/api/auth/sign-in', {
-    data: { email: this.email, password: 'any-password' },
+    data: { email: this.email, password: WRONG_PASSWORD },
   });
 });
 
