@@ -150,6 +150,19 @@ permissions:
   - action: subagent
     resource: "*"
     effect: allow
+  # Read-only inspection (tracked files only; .env stays behind the read rule).
+  - action: shell
+    resource: "git grep*"
+    effect: allow
+  - action: shell
+    resource: "git show*"
+    effect: allow
+  - action: shell
+    resource: "ls*"
+    effect: allow
+  - action: shell
+    resource: "gofmt -l*"
+    effect: allow
 ---
 
 # Hubx Lead

@@ -45,7 +45,12 @@
           "npm --prefix hubx-mfe test*",
           "git status*",
           "git diff*",
-          "make test-integration*"
+          "make test-integration*",
+          "git grep*",
+          "git show*",
+          "git log*",
+          "ls*",
+          "gofmt -l*"
         ],
         "effect": "allow"
       },
@@ -67,7 +72,12 @@
           "git status*",
           "git diff*",
           "npm --prefix hubx-mfe install*",
-          "make test-integration*"
+          "make test-integration*",
+          "git grep*",
+          "git show*",
+          "git log*",
+          "ls*",
+          "gofmt -l*"
         ],
         "effect": "deny"
       }

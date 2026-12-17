@@ -78,7 +78,11 @@
           "bash .specify/scripts/*",
           "git branch -r*",
           "git ls-remote*",
-          "bash scripts/release-version.sh*"
+          "bash scripts/release-version.sh*",
+          "git grep*",
+          "git show*",
+          "ls*",
+          "gofmt -l*"
         ],
         "effect": "allow"
       },
@@ -112,7 +116,11 @@
           "git branch -r*",
           "git ls-remote*",
           "bash scripts/release-version.sh*",
-          "git push origin origin/main:refs/heads/release/*"
+          "git push origin origin/main:refs/heads/release/*",
+          "git grep*",
+          "git show*",
+          "ls*",
+          "gofmt -l*"
         ],
         "effect": "deny"
       },
