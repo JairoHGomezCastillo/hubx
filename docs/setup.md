@@ -6,13 +6,13 @@ llama `release/v1`.
 
 ## 1. Herramientas
 
-Las versiones son las que funcionaron el 2026-11-20. El repo declara `go 1.27.4` (antes 1.26.5, con 15 vulnerabilidades de la biblioteca estándar); hace falta ese Go o uno más
+Las versiones son las que funcionaron el 2026-11-20. El repo declara `go 1.27.5` desde 2026-12-17 (1.27.4 tenía GO-2026-7037, 7038, 7049, 7051 y 7052 en la biblioteca estándar; antes 1.26.5, con 15); hace falta ese Go o uno más
 nuevo (`brew upgrade go`).
 
 | Herramienta | Versión probada | Para qué |
 |---|---|---|
 | Git | cualquiera reciente | repo |
-| Go | 1.27.4 | `hubx-api`, `hubx-gw`, `gosec`, `govulncheck` |
+| Go | 1.27.5 | `hubx-api`, `hubx-gw`, `gosec`, `govulncheck` |
 | Node | 26.13.1 LTS (npm 11) | `hubx-mfe`, `hubx-bender` |
 | Docker Desktop | 29.x con Compose v5 | PostgreSQL, API y gateway locales |
 | GNU Make | 3.81+ (el de macOS sirve) | `make up`, `make test-integration` |
@@ -45,7 +45,7 @@ go version; node -v; docker --version; docker compose version; make --version | 
 gh --version | head -1; gosec -version; govulncheck -version; opencode --version; specify check
 ```
 
-> Apple Silicon: todas las imágenes (`golang:1.27.4-alpine`, `postgres:17.7-alpine`, `distroless/static`) son
+> Apple Silicon: todas las imágenes (`golang:1.27.5-alpine`, `postgres:17.7-alpine`, `distroless/static`) son
 > multi-arquitectura; no hace falta configurar nada.
 
 ### Windows (lo que se hizo en la máquina prestada)
@@ -75,6 +75,7 @@ Variables de entorno requeridas (todas en `.env`, generadas por `scripts/env.sh`
 | `POSTGRES_PASSWORD` | aleatoria | contraseña de PostgreSQL local |
 | `JWT_SECRET` | 32 bytes en hex (64 caracteres) | firma y validación del JWT de sesión (HU-01). **Debe ser la misma** en `hubx-api` y `hubx-gw`; `compose.yaml` la inyecta a ambos |
 | `GATEWAY_SECRET` | aleatoria | secreto compartido gateway → API |
+| `DEMO_PASSWORD` | aleatoria | contraseña demo de los usuarios de prueba en la base local (se aplica tras las migraciones); `make test-integration` la pasa a hubx-bender como `BENDER_DEMO_PASSWORD`. Si tu `.env` es anterior, `make` la añade sin tocar el resto |
 
 Nunca se escriben secretos en el repo; `application.properties` deja `jwt.secret` vacío y el valor llega solo por entorno.
 
@@ -105,7 +106,7 @@ Probar el sign-in a mano (usuarios demo de la sección 4):
 ```bash
 curl -s -X POST http://localhost:8080/api/auth/sign-in \
   -H 'Content-Type: application/json' \
-  -d '{"email":"operator@hubx.co","password":"Hubx-Demo-2026"}'
+  -d "{\"email\":\"operator@hubx.co\",\"password\":\"$(grep '^DEMO_PASSWORD=' .env | cut -d= -f2-)\"}"
 # -> {"token":"<jwt>","user":{"email":"operator@hubx.co","role":"operator"}}
 ```
 
@@ -129,7 +130,7 @@ HUBX_TEST_DB_URL="postgres://hubx:$(grep POSTGRES_PASSWORD .env | cut -d= -f2)@l
 | `gosec` reporta G304 en `hubx-api/internal/config/config.go:105` | Hallazgo previo conocido, pendiente de B (ítem 5) |
 | `npm --prefix X init -y` crea `package.json` en la raíz | Bug de npm 11; no uses `init` con `--prefix` |
 | `open application.properties: permission denied` en el contenedor `migrate` | Archivos con permiso `600` en tu disco (pasa en macOS). Los Dockerfile ya copian con `--chmod=0644`; si persiste: `git ls-files -z \| xargs -0 chmod 644` |
-| `govulncheck` reporta vulnerabilidades en `net/http` o `crypto/*` | Tu Go es anterior a 1.27.4: actualízalo y reinstala `gosec` y `govulncheck` |
+| `govulncheck` reporta vulnerabilidades en `net/http` o `crypto/*` | Tu Go es anterior a 1.27.5: actualízalo y reinstala `gosec` y `govulncheck` |
 | `make security` se detiene en `gosec` y no corre `govulncheck` | Esperado mientras siga el G304 de B; corre `govulncheck -C hubx-api ./...` aparte |
 
 ## 4. Estado de la base (puesto A)
@@ -148,9 +149,14 @@ HUBX_TEST_DB_URL="postgres://hubx:$(grep POSTGRES_PASSWORD .env | cut -d= -f2)@l
 Las decisiones están en `memory.md`: el driver pgx v5.12.0, el runner propio, el esquema, los usuarios de prueba, la
 numeración de migraciones y la prueba de manipulación del ledger.
 
-**Usuarios de prueba** (contraseña `Hubx-Demo-2026`): `operator@hubx.co` (operator), `rapido@hubx.co` y
-`express@hubx.co` (ground partner), `ana@hubx.co` y `andina@hubx.co` (customer). Shipments `HBX-SEED-0001` a
-`HBX-SEED-0004`, todos en Created.
+**Usuarios de prueba** (la contraseña demo: en local, `DEMO_PASSWORD` de tu `.env`): `operator@hubx.co` (operator),
+`rapido@hubx.co` y `express@hubx.co` (ground partner), `ana@hubx.co` y `andina@hubx.co` (customer). Shipments
+`HBX-SEED-0001` a `HBX-SEED-0004`, todos en Created.
+
+**Contraseña demo (fixes de seguridad 012 y 013).** La contraseña demo no se escribe en ningún archivo del repositorio.
+En local sale de `DEMO_PASSWORD` del `.env` generado. Staging y producción usan el secreto de entorno de GitHub
+`DEMO_PASSWORD`; el smoke la recibe como `BENDER_DEMO_PASSWORD`. Nunca la escribas en un archivo ni en un chat.
+Configuración y cambio en producción: [`deploy/README.md`](../deploy/README.md).
 
 ## 5. Claude Code en la otra máquina
 

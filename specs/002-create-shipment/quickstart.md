@@ -4,7 +4,7 @@ Prerequisites: `make up` (PostgreSQL with migration 0001, API, gateway, MFE).
 
 ```bash
 op() { curl -s -X POST http://localhost:8080/api/auth/sign-in -H 'Content-Type: application/json' \
-  -d "{\"email\":\"$1\",\"password\":\"Hubx-Demo-2026\"}" | jq -r .token; }
+  -d "{\"email\":\"$1\",\"password\":\"<demo password>\"}" | jq -r .token; }
 create() { curl -s -w ' %{http_code}\n' -X POST http://localhost:8080/api/shipments \
   -H "Authorization: Bearer $1" -H 'Content-Type: application/json' -d "$2"; }
 T=$(op operator@hubx.co)

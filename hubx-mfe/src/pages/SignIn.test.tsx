@@ -49,6 +49,25 @@ describe('SignIn', () => {
     expect(screen.getByText(/ana@hubx.co/i)).toBeInTheDocument();
   });
 
+  it('should not render any password value', () => {
+    const { container } = render(
+      <AuthProvider>
+        <SignIn />
+      </AuthProvider>
+    );
+
+    const text = container.textContent ?? '';
+    // "Password" may only appear as the field label; no password-like text is shown
+    expect(text.match(/Password:/gi)).toBeNull();
+    // Demo hint lists emails only: no credential-like token (word-word-digits, optionally with symbols)
+    expect(text).not.toMatch(/\b[A-Za-z]+(?:-[A-Za-z]+)*-\d{3,}\S*/);
+    // Every text element mentioning "password" is just the field label
+    const mentions = screen.queryAllByText(/password/i);
+    mentions.forEach((el) => expect(el.tagName).toBe('LABEL'));
+    const passwordInput = screen.getByLabelText(/password/i) as HTMLInputElement;
+    expect(passwordInput.value).toBe('');
+  });
+
   it('should submit form with trimmed email', async () => {
     const user = userEvent.setup();
 
@@ -72,13 +91,13 @@ describe('SignIn', () => {
     const submitButton = screen.getByRole('button', { name: /sign in/i });
 
     await user.type(emailInput, '  operator@hubx.co  ');
-    await user.type(passwordInput, 'Hubx-Demo-2026');
+    await user.type(passwordInput, 'test-password-value');
     await user.click(submitButton);
 
     await waitFor(() => {
       expect(authService.signIn).toHaveBeenCalledWith(
         'operator@hubx.co',
-        'Hubx-Demo-2026'
+        'test-password-value'
       );
     });
   });
@@ -232,7 +251,7 @@ describe('SignIn', () => {
     const submitButton = screen.getByRole('button', { name: /sign in/i });
 
     await user.type(emailInput, 'rapido@hubx.co');
-    await user.type(passwordInput, 'Hubx-Demo-2026');
+    await user.type(passwordInput, 'test-password-value');
     await user.click(submitButton);
 
     await waitFor(() => {

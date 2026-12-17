@@ -27,7 +27,7 @@ Content-Type: application/json
 ```json
 {
   "email": "user@hubx.co",
-  "password": "Hubx-Demo-2026"
+  "password": "<demo password>"
 }
 ```
 
@@ -44,14 +44,14 @@ Content-Type: application/json
 ```bash
 curl -X POST http://localhost:8080/api/auth/sign-in \
   -H 'Content-Type: application/json' \
-  -d '{"email":"operator@hubx.co","password":"Hubx-Demo-2026"}'
+  -d '{"email":"operator@hubx.co","password":"<demo password>"}'
 ```
 
 2. **Email with capitals and spaces** (normalized):
 ```bash
 curl -X POST http://localhost:8080/api/auth/sign-in \
   -H 'Content-Type: application/json' \
-  -d '{"email":" ANA@hubx.co ","password":"Hubx-Demo-2026"}'
+  -d '{"email":" ANA@hubx.co ","password":"<demo password>"}'
 ```
 
 3. **Missing password** (validation error):
@@ -298,7 +298,7 @@ X-Gateway-Secret: <shared-secret>
 ```bash
 curl -X POST http://localhost:8080/api/auth/sign-in \
   -H 'Content-Type: application/json' \
-  -d '{"email":"operator@hubx.co","password":"Hubx-Demo-2026"}'
+  -d '{"email":"operator@hubx.co","password":"<demo password>"}'
 ```
 
 **Response** (200 OK):
@@ -320,7 +320,7 @@ curl -X POST http://localhost:8080/api/auth/sign-in \
 ```bash
 curl -X POST http://localhost:8080/api/auth/sign-in \
   -H 'Content-Type: application/json' \
-  -d '{"email":"rapido@hubx.co","password":"Hubx-Demo-2026"}'
+  -d '{"email":"rapido@hubx.co","password":"<demo password>"}'
 ```
 
 **Response** (200 OK):
@@ -342,7 +342,7 @@ curl -X POST http://localhost:8080/api/auth/sign-in \
 ```bash
 curl -X POST http://localhost:8080/api/auth/sign-in \
   -H 'Content-Type: application/json' \
-  -d '{"email":"ana@hubx.co","password":"Hubx-Demo-2026"}'
+  -d '{"email":"ana@hubx.co","password":"<demo password>"}'
 ```
 
 **Response** (200 OK):
@@ -383,7 +383,7 @@ curl -X POST http://localhost:8080/api/auth/sign-in \
 ```bash
 curl -X POST http://localhost:8080/api/auth/sign-in \
   -H 'Content-Type: application/json' \
-  -d '{"email":"nobody@hubx.co","password":"Hubx-Demo-2026"}'
+  -d '{"email":"nobody@hubx.co","password":"<demo password>"}'
 ```
 
 **Response** (401 Unauthorized):
@@ -404,7 +404,7 @@ curl -X POST http://localhost:8080/api/auth/sign-in \
 ```bash
 curl -X POST http://localhost:8080/api/auth/sign-in \
   -H 'Content-Type: application/json' \
-  -d '{"email":" ANA@hubx.co ","password":"Hubx-Demo-2026"}'
+  -d '{"email":" ANA@hubx.co ","password":"<demo password>"}'
 ```
 
 **Response** (200 OK):

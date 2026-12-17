@@ -3,7 +3,7 @@ import { After, Given, Then, When } from '@cucumber/cucumber';
 import { expect } from '@playwright/test';
 import { request, type APIRequestContext, type APIResponse, type Response as PageResponse } from 'playwright';
 import type { HubxWorld } from '../support/world.ts';
-import { DEMO_PASSWORD, signInAs } from './common.steps.ts';
+import { DEMO_PASSWORD, WRONG_PASSWORD, signInAs } from './common.steps.ts';
 
 // Story 011 steps. Limits are proven against the limited gateway (a real gateway: 5 requests/min per user,
 // 3 sign-ins/min per email); everything else uses the main gateway (`world.api`, high limits).
@@ -137,7 +137,7 @@ async function exhaustUser(world: PerimeterWorld): Promise<void> {
 }
 
 async function signInAttempt(ctx: APIRequestContext, email: string): Promise<APIResponse> {
-  return ctx.post('/api/auth/sign-in', { data: { email, password: 'not-the-password' } });
+  return ctx.post('/api/auth/sign-in', { data: { email, password: WRONG_PASSWORD } });
 }
 
 // Attempts with one email until refused; the hard bound tolerates attempts made earlier in the same minute.

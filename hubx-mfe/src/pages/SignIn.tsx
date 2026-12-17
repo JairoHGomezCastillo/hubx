@@ -110,7 +110,6 @@ export function SignIn() {
           <li>rapido@hubx.co (ground partner)</li>
           <li>ana@hubx.co (customer)</li>
         </ul>
-        <p>Password: Hubx-Demo-2026</p>
       </div>
       </div>
     </main>
