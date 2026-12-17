@@ -157,10 +157,10 @@
   sets it. Ships in `release/v0.10.0-report-incident`; deploy validation skipped by human decision.
 - Security fix 012 demo credentials (2026-12-09, user description, no HU; base `hotfix/v0.10.1-demo-credentials`): a
   secret scanner flagged the demo password, published in the repo and on the sign-in page, and valid in production
-  (staging inherits it through the reset from production). Human decision, option 1: production gets a private
-  password for the five demo users, changed by the human in the Neon SQL editor with pgcrypto
-  (`crypt(..., gen_salt('bf', 12))`) and stored as the GitHub environment secret `DEMO_PASSWORD` in `staging` and
-  `production` (same value). `deploy.yml` passes it to the smoke as `BENDER_DEMO_PASSWORD` and fails early if it is
+  (staging inherits it through the reset from production). Staging and production use the value of the GitHub
+  environment secret `DEMO_PASSWORD` (the same in both, because staging is reset from production); to change it, the
+  human sets the secret on both environments and runs the pgcrypto UPDATE in the Neon SQL editor
+  (`crypt(..., gen_salt('bf', 12))`) before deploying (`deploy/README.md`). Neutral wording, human decision 2026-12-17. `deploy.yml` passes it to the smoke as `BENDER_DEMO_PASSWORD` and fails early if it is
   empty; hubx-bender defines `DEMO_PASSWORD` once (`common.steps.ts`, default the local value); the MFE shows no
   password. (012 kept the literal as the local password and in historical docs; 013 superseded that.)
 - Security fix 013 no demo password in the repo (2026-12-16, user description, no HU; base
@@ -171,7 +171,8 @@
   hubx-bender has no default and fails naming the variable. Docs, contracts and specs write `<demo password>` or "the
   demo password". **Single documented exception:** the comment in `hubx-api/migrations/0001_baseline_schema.sql` still
   contains the value, because 0001 is applied everywhere and `internal/migrate` rejects an edited file
-  (`ErrChecksumMismatch`); git history is not rewritten either. Historical specs (`001`, `002`, `009`, `012`) and
+  (`ErrChecksumMismatch`). Git history is not rewritten either: it includes the title of commit ad7b094 (S012, on the
+  hotfix branch) and earlier PR description edits on GitHub. Historical specs (`001`, `002`, `009`, `012`) and
   contracts were edited on 2026-12-16 for this purpose only. Check with a pattern that does not contain the value.
 ## Conventions
 - PR title (2026-11-21): `<type>(<scope>): <gitmoji> <short description> [agent:role]`, scope `HU-xx` or an area;
@@ -354,9 +355,8 @@
   only (no real concurrent Delivered race); no per-shipment cap on incidents (only the 120/min limit); `gofmt -l` on the
   new Go packages not run by anyone (denied); no migrate test for 0003. Add `gofmt -l` to an agent's allowed commands
   in a tooling PR.
-- Security fix 012 human steps, in this order: (a) `gh secret set DEMO_PASSWORD --env staging` and `--env production`
-  (same value, stdin); (b) change the production password in Neon (deploy/README.md); (c) deploy this branch to staging;
-  (d) merge the hotfix into `main` (tags v0.10.1, promotes to production). Between (b) and (d) deployments of branches
-  without the fix fail their sign-in steps. Open release branches get the fix through release.yml's sync PR.
+- Security fixes 012/013 (hotfix v0.10.1): `DEMO_PASSWORD` must be set on `staging` and `production` before the hotfix
+  deploys (the smoke fails early without it). If the value is ever changed, set the secret on both environments and run
+  the Neon UPDATE (deploy/README.md) before deploying. Open release branches get the fix through release.yml's sync PR.
 - HU-08 human confirmations pending in its PR: the `BENDER_DB_CHECKS` environment flag instead of a tag (lead's
   reading of "tag them so they never run in a deployed smoke"), and the backend-go test-first deviation.

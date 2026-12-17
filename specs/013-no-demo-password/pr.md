@@ -33,7 +33,8 @@ production is a human decision and is out of scope.
   and `internal/migrate` rejects an edited file (`ErrChecksumMismatch`), so editing it would break staging and
   production.
 - Git history is not rewritten (no force-push), and GitHub keeps the edit history of earlier PR descriptions. Both
-  still contain the value.
+  still contain the value. In git history this includes the title of commit ad7b094 (S012, already on the hotfix
+  branch).
 
 ## Human steps (local)
 1. Run `make up`. It appends a random `DEMO_PASSWORD` to your `.env` if missing (other keys kept) and re-hashes the
@@ -42,10 +43,11 @@ production is a human decision and is out of scope.
    works locally after step 1.
 3. Running hubx-bender by hand (outside `make test-integration`) needs `BENDER_DEMO_PASSWORD` set to that value.
 
-## Open wording point (human decision pending)
-`deploy/README.md`, section "Change the demo users password (production)", still says, as in S012, that the old value
-is burned and that production must use another value. It was left as it is on purpose, until the human decides on the
-wording.
+## Deployed demo password wording
+Neutral wording, human decision 2026-12-17. `deploy/README.md` (devops) and `memory.md` (hubx-lead) now say only that
+staging and production use the value of the `DEMO_PASSWORD` environment secret (the same in both, because staging is
+reset from production). They describe how to change it: set the secret on both environments and run the Neon pgcrypto
+UPDATE before deploying.
 
 ## Evidence
 - **Literal search** (run by qa-seguridad on the final tree). The pattern does not contain the value; the root commit
