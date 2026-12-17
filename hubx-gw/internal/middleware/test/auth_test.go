@@ -29,7 +29,7 @@ func generateTestToken(secret string, expirationHours int) (string, error) {
 			ExpiresAt: jwt.NewNumericDate(now.Add(time.Duration(expirationHours) * time.Hour)),
 		},
 	}
-	
+
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
 	return token.SignedString([]byte(secret))
 }
@@ -46,7 +46,7 @@ func TestHU01_JWTValidation_ValidToken(t *testing.T) {
 	}
 
 	middlewareFunc := middleware.JWTValidation(secret, excludedPaths)
-	
+
 	handler := middlewareFunc(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
 		w.Write([]byte("success"))
@@ -54,7 +54,7 @@ func TestHU01_JWTValidation_ValidToken(t *testing.T) {
 
 	req := httptest.NewRequest(http.MethodGet, "/api/shipments", nil)
 	req.Header.Set("Authorization", "Bearer "+token)
-	
+
 	w := httptest.NewRecorder()
 	handler.ServeHTTP(w, req)
 
@@ -76,7 +76,7 @@ func TestHU01_JWTValidation_ExcludedPath(t *testing.T) {
 	}
 
 	middlewareFunc := middleware.JWTValidation(secret, excludedPaths)
-	
+
 	handler := middlewareFunc(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
 		w.Write([]byte("success"))
@@ -104,7 +104,7 @@ func TestHU01_JWTValidation_ExcludedPath(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			req := httptest.NewRequest(http.MethodPost, tt.path, nil)
 			// No Authorization header
-			
+
 			w := httptest.NewRecorder()
 			handler.ServeHTTP(w, req)
 
@@ -120,7 +120,7 @@ func TestHU01_JWTValidation_MissingToken(t *testing.T) {
 	excludedPaths := map[string]bool{}
 
 	middlewareFunc := middleware.JWTValidation(secret, excludedPaths)
-	
+
 	handler := middlewareFunc(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		t.Error("handler should not be called when token is missing")
 		w.WriteHeader(http.StatusOK)
@@ -128,7 +128,7 @@ func TestHU01_JWTValidation_MissingToken(t *testing.T) {
 
 	req := httptest.NewRequest(http.MethodGet, "/api/shipments", nil)
 	// No Authorization header
-	
+
 	w := httptest.NewRecorder()
 	handler.ServeHTTP(w, req)
 
@@ -164,7 +164,7 @@ func TestHU01_JWTValidation_ExpiredToken(t *testing.T) {
 			ExpiresAt: jwt.NewNumericDate(now.Add(-1 * time.Hour)), // Expired 1 hour ago
 		},
 	}
-	
+
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
 	tokenString, err := token.SignedString([]byte(secret))
 	if err != nil {
@@ -172,7 +172,7 @@ func TestHU01_JWTValidation_ExpiredToken(t *testing.T) {
 	}
 
 	middlewareFunc := middleware.JWTValidation(secret, excludedPaths)
-	
+
 	handler := middlewareFunc(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		t.Error("handler should not be called when token is expired")
 		w.WriteHeader(http.StatusOK)
@@ -180,7 +180,7 @@ func TestHU01_JWTValidation_ExpiredToken(t *testing.T) {
 
 	req := httptest.NewRequest(http.MethodGet, "/api/shipments", nil)
 	req.Header.Set("Authorization", "Bearer "+tokenString)
-	
+
 	w := httptest.NewRecorder()
 	handler.ServeHTTP(w, req)
 
@@ -213,7 +213,7 @@ func TestHU01_JWTValidation_InvalidSignature(t *testing.T) {
 	}
 
 	middlewareFunc := middleware.JWTValidation(secret, excludedPaths)
-	
+
 	handler := middlewareFunc(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		t.Error("handler should not be called when signature is invalid")
 		w.WriteHeader(http.StatusOK)
@@ -221,7 +221,7 @@ func TestHU01_JWTValidation_InvalidSignature(t *testing.T) {
 
 	req := httptest.NewRequest(http.MethodGet, "/api/shipments", nil)
 	req.Header.Set("Authorization", "Bearer "+token)
-	
+
 	w := httptest.NewRecorder()
 	handler.ServeHTTP(w, req)
 
@@ -247,7 +247,7 @@ func TestHU01_JWTValidation_MalformedToken(t *testing.T) {
 	excludedPaths := map[string]bool{}
 
 	middlewareFunc := middleware.JWTValidation(secret, excludedPaths)
-	
+
 	handler := middlewareFunc(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		t.Error("handler should not be called when token is malformed")
 		w.WriteHeader(http.StatusOK)
@@ -255,7 +255,7 @@ func TestHU01_JWTValidation_MalformedToken(t *testing.T) {
 
 	req := httptest.NewRequest(http.MethodGet, "/api/shipments", nil)
 	req.Header.Set("Authorization", "Bearer not-a-valid-jwt")
-	
+
 	w := httptest.NewRecorder()
 	handler.ServeHTTP(w, req)
 
@@ -281,7 +281,7 @@ func TestHU01_JWTValidation_InvalidAuthorizationFormat(t *testing.T) {
 	excludedPaths := map[string]bool{}
 
 	middlewareFunc := middleware.JWTValidation(secret, excludedPaths)
-	
+
 	handler := middlewareFunc(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		t.Error("handler should not be called when authorization format is invalid")
 		w.WriteHeader(http.StatusOK)
@@ -309,7 +309,7 @@ func TestHU01_JWTValidation_InvalidAuthorizationFormat(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			req := httptest.NewRequest(http.MethodGet, "/api/shipments", nil)
 			req.Header.Set("Authorization", tt.header)
-			
+
 			w := httptest.NewRecorder()
 			handler.ServeHTTP(w, req)
 

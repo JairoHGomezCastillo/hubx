@@ -66,7 +66,9 @@ func TestReport_Created(t *testing.T) {
 	// A nanosecond-precision instant must be rendered at microsecond precision, in UTC.
 	at := time.Date(2026, 12, 6, 5, 15, 30, 123456789, time.FixedZone("x", -5*3600))
 	rep.EXPECT().Report(gomock.Any(), shipment.Principal{UserID: partnerID, Role: shipment.RoleGroundPartner}, code,
-		gomock.Cond(func(in domain.Input) bool { return in.Description != nil && *in.Description == "Door closed" && !in.BodyInvalid })).
+		gomock.Cond(func(in domain.Input) bool {
+			return in.Description != nil && *in.Description == "Door closed" && !in.BodyInvalid
+		})).
 		Return(domain.Incident{
 			ShipmentCode: code,
 			Description:  "Door closed",
