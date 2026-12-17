@@ -3,7 +3,8 @@ name: deploy
 # Deploys the images of one commit to one environment: migrations -> Render (image-backed services) -> warm-up ->
 # smoke. Any ref can go to staging (Actions -> deploy -> Run workflow); deploy-staging.yml calls it for every PR merged
 # into an integration branch. Environment `staging` | `production` holds:
-#   secrets: DB_URL (Neon direct URL), RENDER_API_KEY
+#   secrets: DB_URL (Neon direct URL), RENDER_API_KEY, DEMO_PASSWORD (password of the demo users, the smoke signs in
+#            with it; the same value in staging and production, see deploy/README.md), NEON_API_KEY (staging only)
 #   vars:    RENDER_SERVICE_API, RENDER_SERVICE_GW, RENDER_SERVICE_MFE (srv-...), GATEWAY_URL, UI_URL
 on:
   workflow_dispatch:
@@ -57,6 +58,13 @@ jobs:
           echo "prefix=$prefix" >> "$GITHUB_OUTPUT"
           echo "Deploying \`$sha\` (${{ inputs.ref }}) to **${{ inputs.environment }}**" >> "$GITHUB_STEP_SUMMARY"
 
+      # Fail before anything is reset, migrated or deployed when the demo password is missing: the smoke signs in with it.
+      - name: Check the demo password secret
+        env:
+          DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
+        run: |
+          if [ -z "$DEMO_PASSWORD" ]; then echo "::error::secret DEMO_PASSWORD is not set in environment ${{ inputs.environment }} (gh secret set DEMO_PASSWORD --env ${{ inputs.environment }}, see deploy/README.md)"; exit 1; fi
+
       - uses: docker/login-action@v4
         with:
           registry: ghcr.io
@@ -106,6 +114,7 @@ jobs:
         env:
           BENDER_BASE_URL: ${{ vars.GATEWAY_URL }}
           BENDER_UI_URL: ${{ vars.UI_URL }}
+          BENDER_DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
           # Production runs only the read-only @smoke scenarios; staging runs the whole suite. Never in a deployed
           # environment: @needs-secret (forges tokens with JWT_SECRET), @empty-db (needs empty tables, which
           # make test-integration provides in its second pass; a deployed database always holds shipments) and

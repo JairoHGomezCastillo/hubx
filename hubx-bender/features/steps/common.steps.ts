@@ -75,8 +75,11 @@ export interface UpdateWorld extends HubxWorld {
   incidentStage?: string;
 }
 
-// Demo data from migration 0001, not production secrets. Overridable in CI.
-export const DEMO_PASSWORD = process.env.BENDER_DEMO_PASSWORD ?? 'Hubx-Demo-2026';
+// Local demo password only. Deployed environments set BENDER_DEMO_PASSWORD from the GitHub environment secret
+// DEMO_PASSWORD; an empty variable also falls back to the local default. This is the only place the literal lives.
+export const DEMO_PASSWORD = process.env.BENDER_DEMO_PASSWORD || 'Hubx-Demo-2026';
+// Derived from the real password so it can never coincide with it, whatever the environment sets.
+export const WRONG_PASSWORD = `${DEMO_PASSWORD}-not-the-password`;
 export const DEMO_CREDENTIALS: Record<Role, string> = {
   operator: process.env.BENDER_OPERATOR_EMAIL ?? 'operator@hubx.co',
   'ground partner': process.env.BENDER_PARTNER_EMAIL ?? 'rapido@hubx.co',
