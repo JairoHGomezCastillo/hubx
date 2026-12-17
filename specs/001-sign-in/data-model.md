@@ -65,15 +65,15 @@ CREATE INDEX idx_users_role ON users(role);
 
 | Email | Password | Role | Party ID | Notes |
 |-------|----------|------|----------|-------|
-| `operator@hubx.co` | `Hubx-Demo-2026` | `operator` | NULL | Operator user |
-| `rapido@hubx.co` | `Hubx-Demo-2026` | `ground_partner` | NULL (future) | Ground partner "Transportes Rápido" |
-| `express@hubx.co` | `Hubx-Demo-2026` | `ground_partner` | NULL (future) | Ground partner "Entregas Express" |
-| `ana@hubx.co` | `Hubx-Demo-2026` | `customer` | NULL (future) | Customer "Ana Rodríguez" |
-| `andina@hubx.co` | `Hubx-Demo-2026` | `customer` | NULL (future) | Customer "Distribuciones Andina" |
+| `operator@hubx.co` | `<demo password>` | `operator` | NULL | Operator user |
+| `rapido@hubx.co` | `<demo password>` | `ground_partner` | NULL (future) | Ground partner "Transportes Rápido" |
+| `express@hubx.co` | `<demo password>` | `ground_partner` | NULL (future) | Ground partner "Entregas Express" |
+| `ana@hubx.co` | `<demo password>` | `customer` | NULL (future) | Customer "Ana Rodríguez" |
+| `andina@hubx.co` | `<demo password>` | `customer` | NULL (future) | Customer "Distribuciones Andina" |
 
-**Bcrypt Hashes** (cost 10, all passwords `Hubx-Demo-2026`):
+**Bcrypt Hashes** (cost 10, all passwords `<demo password>`):
 ```
-# Generate with: echo -n 'Hubx-Demo-2026' | bcrypt -c 10
+# Generate with: echo -n '<demo password>' | bcrypt -c 10
 # (Actual hashes to be generated in migration script)
 ```
 
@@ -167,7 +167,7 @@ CREATE TABLE users (
 CREATE INDEX idx_users_email ON users(email);
 CREATE INDEX idx_users_role ON users(role);
 
--- Seed demo users (bcrypt cost 10, password 'Hubx-Demo-2026')
+-- Seed demo users (bcrypt cost 10, password '<demo password>')
 INSERT INTO users (email, password_hash, role, party_id) VALUES
   ('operator@hubx.co', '$2a$10$...', 'operator', NULL),
   ('rapido@hubx.co', '$2a$10$...', 'ground_partner', NULL),

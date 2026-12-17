@@ -50,7 +50,7 @@ Sign in through the gateway with a preloaded demo user to obtain a one-hour JWT:
 ```bash
 curl -s -X POST http://localhost:8080/api/auth/sign-in \
   -H 'Content-Type: application/json' \
-  -d '{"email":"operator@hubx.co","password":"Hubx-Demo-2026"}'
+  -d "{\"email\":\"operator@hubx.co\",\"password\":\"$(grep '^DEMO_PASSWORD=' .env | cut -d= -f2-)\"}"
 # -> {"token":"<jwt>","user":{"email":"operator@hubx.co","role":"operator"}}
 ```
 
@@ -58,7 +58,8 @@ The email is normalized (lowercased and trimmed) before lookup. Wrong password a
 `401 Invalid credentials` so neither reveals which field failed. Use the token on protected endpoints with
 `Authorization: Bearer <token>`; once it expires the gateway and API answer `401 Session expired. Please sign in again.`
 
-Demo users seeded by migration `0001` (all with password `Hubx-Demo-2026` **in local development only**):
+Demo users seeded by migration `0001` (all with the demo password: locally the random `DEMO_PASSWORD` of your generated
+`.env`, set on the local database after migrations; deployed environments use the `DEMO_PASSWORD` environment secret):
 
 | Email | Role |
 |---|---|
@@ -69,11 +70,12 @@ Demo users seeded by migration `0001` (all with password `Hubx-Demo-2026` **in l
 The JWT is signed with `JWT_SECRET` (generated locally in `.env`); it is never stored in the repository. The MFE keeps
 the token in memory only (never in `localStorage`). See [`docs/setup.md`](docs/setup.md) for the full demo user list.
 
-**Demo password scope (security fix 012, 2026-12-09).** `Hubx-Demo-2026` is published in this repository and its git
-history, so it is burned: it is valid only in local development (`make up`, `make test-integration`). Staging and
-production use a different, private password for the same demo users, kept only in the GitHub environment secret
-`DEMO_PASSWORD` (the smoke tests read it as `BENDER_DEMO_PASSWORD`). The sign-in page shows no password. Setup and the
-production password change: [`deploy/README.md`](deploy/README.md).
+**Demo password (security fixes 012 and 013).** The demo password is not written anywhere in this repository. Local
+runs (`make up`, `make test-integration`, `scripts/review-story.sh`) read `DEMO_PASSWORD` from the generated `.env`
+(`scripts/env.sh` creates it at random, or appends it to an older `.env`) and set it on the local demo users after
+migrations. Staging and production use the GitHub environment secret `DEMO_PASSWORD`. hubx-bender reads it only from
+`BENDER_DEMO_PASSWORD` and fails naming that variable when it is missing. The sign-in page shows no password. Setup:
+[`deploy/README.md`](deploy/README.md).
 
 Continuous integration ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) builds and unit-tests all services,
 runs `gosec` and `govulncheck`, and then runs `make test-integration` on a clean stack.

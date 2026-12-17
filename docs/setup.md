@@ -75,6 +75,7 @@ Variables de entorno requeridas (todas en `.env`, generadas por `scripts/env.sh`
 | `POSTGRES_PASSWORD` | aleatoria | contraseña de PostgreSQL local |
 | `JWT_SECRET` | 32 bytes en hex (64 caracteres) | firma y validación del JWT de sesión (HU-01). **Debe ser la misma** en `hubx-api` y `hubx-gw`; `compose.yaml` la inyecta a ambos |
 | `GATEWAY_SECRET` | aleatoria | secreto compartido gateway → API |
+| `DEMO_PASSWORD` | aleatoria | contraseña demo de los usuarios de prueba en la base local (se aplica tras las migraciones); `make test-integration` la pasa a hubx-bender como `BENDER_DEMO_PASSWORD`. Si tu `.env` es anterior, `make` la añade sin tocar el resto |
 
 Nunca se escriben secretos en el repo; `application.properties` deja `jwt.secret` vacío y el valor llega solo por entorno.
 
@@ -105,7 +106,7 @@ Probar el sign-in a mano (usuarios demo de la sección 4):
 ```bash
 curl -s -X POST http://localhost:8080/api/auth/sign-in \
   -H 'Content-Type: application/json' \
-  -d '{"email":"operator@hubx.co","password":"Hubx-Demo-2026"}'
+  -d "{\"email\":\"operator@hubx.co\",\"password\":\"$(grep '^DEMO_PASSWORD=' .env | cut -d= -f2-)\"}"
 # -> {"token":"<jwt>","user":{"email":"operator@hubx.co","role":"operator"}}
 ```
 
@@ -148,14 +149,13 @@ HUBX_TEST_DB_URL="postgres://hubx:$(grep POSTGRES_PASSWORD .env | cut -d= -f2)@l
 Las decisiones están en `memory.md`: el driver pgx v5.12.0, el runner propio, el esquema, los usuarios de prueba, la
 numeración de migraciones y la prueba de manipulación del ledger.
 
-**Usuarios de prueba** (contraseña `Hubx-Demo-2026` **solo en desarrollo local**): `operator@hubx.co` (operator),
+**Usuarios de prueba** (la contraseña demo: en local, `DEMO_PASSWORD` de tu `.env`): `operator@hubx.co` (operator),
 `rapido@hubx.co` y `express@hubx.co` (ground partner), `ana@hubx.co` y `andina@hubx.co` (customer). Shipments
 `HBX-SEED-0001` a `HBX-SEED-0004`, todos en Created.
 
-**Contraseña demo en entornos desplegados (fix de seguridad 012, 2026-12-09).** `Hubx-Demo-2026` es pública (está en el
-repositorio y en su historial de git) y se considera quemada: solo vale en local (`make up`, `make test-integration`).
-Staging y producción usan otra contraseña privada para los mismos usuarios, guardada solo en el secreto de entorno de
-GitHub `DEMO_PASSWORD`; el smoke la recibe como `BENDER_DEMO_PASSWORD`. Nunca la escribas en un archivo ni en un chat.
+**Contraseña demo (fixes de seguridad 012 y 013).** La contraseña demo no se escribe en ningún archivo del repositorio.
+En local sale de `DEMO_PASSWORD` del `.env` generado. Staging y producción usan el secreto de entorno de GitHub
+`DEMO_PASSWORD`; el smoke la recibe como `BENDER_DEMO_PASSWORD`. Nunca la escribas en un archivo ni en un chat.
 Configuración y cambio en producción: [`deploy/README.md`](../deploy/README.md).
 
 ## 5. Claude Code en la otra máquina

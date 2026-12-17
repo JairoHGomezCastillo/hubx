@@ -78,7 +78,7 @@ Validation order: session (401), role (403), `offset` (400). A 403 or 400 return
 
 ```bash
 TOKEN=$(curl -s -X POST http://localhost:8080/api/auth/sign-in -H 'Content-Type: application/json' \
-  -d '{"email":"rapido@hubx.co","password":"Hubx-Demo-2026"}' | jq -r '.token')
+  -d '{"email":"rapido@hubx.co","password":"<demo password>"}' | jq -r '.token')
 curl -s http://localhost:8080/api/assigned-shipments -H "Authorization: Bearer $TOKEN"
 ```
 

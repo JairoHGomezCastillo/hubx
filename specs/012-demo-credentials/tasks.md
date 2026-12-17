@@ -7,7 +7,7 @@ Marked `- [x]` only by hubx-lead, citing the subagent evidence.
 ## hubx-bender
 
 - [x] T001 [QA] Define `DEMO_PASSWORD` once in `features/steps/common.steps.ts` from `BENDER_DEMO_PASSWORD`, default
-  `Hubx-Demo-2026`; remove HU-01's own constant; HU-03, HU-05, HU-07, HU-08 and every other step/support file import it.
+  `<demo password>`; remove HU-01's own constant; HU-03, HU-05, HU-07, HU-08 and every other step/support file import it.
   Evidence: commit 2ce1c56 (qa-seguridad); lead diff review: the literal is only in `common.steps.ts`, `||` also covers
   an empty variable, HU-01 imports it, no password is logged.
 - [x] T002 [QA] Wrong-password scenarios use a value that can never equal `DEMO_PASSWORD`.

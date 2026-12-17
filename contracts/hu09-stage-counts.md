@@ -70,7 +70,7 @@ see the count. It does not disclose any total.
 ```bash
 TOKEN=$(curl -s -X POST http://localhost:8080/api/auth/sign-in \
   -H 'Content-Type: application/json' \
-  -d '{"email":"operator@hubx.co","password":"Hubx-Demo-2026"}' | jq -r '.token')
+  -d '{"email":"operator@hubx.co","password":"<demo password>"}' | jq -r '.token')
 
 curl -s http://localhost:8080/api/shipments/stage-counts \
   -H "Authorization: Bearer $TOKEN"
@@ -79,7 +79,7 @@ curl -s http://localhost:8080/api/shipments/stage-counts \
 # A ground partner is refused:
 PARTNER=$(curl -s -X POST http://localhost:8080/api/auth/sign-in \
   -H 'Content-Type: application/json' \
-  -d '{"email":"rapido@hubx.co","password":"Hubx-Demo-2026"}' | jq -r '.token')
+  -d '{"email":"rapido@hubx.co","password":"<demo password>"}' | jq -r '.token')
 curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8080/api/shipments/stage-counts \
   -H "Authorization: Bearer $PARTNER"
 # 403

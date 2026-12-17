@@ -39,7 +39,7 @@ Authenticate HUBX users (operator, ground partner, customer) with email and pass
 ### Technical Decisions (moved here from spec.md; spec stays implementation-agnostic)
 
 - **Authentication approach**: Local authentication against PostgreSQL using bcrypt for password hashing and JWT for session management (Constitution Principle VI). LDAP is not in scope.
-- **Demo users**: Five preloaded users (operator@hubx.co, rapido@hubx.co, express@hubx.co, ana@hubx.co, andina@hubx.co) all with password "Hubx-Demo-2026" (documented in memory.md). They are seeded by migration `0001_baseline_schema.sql`.
+- **Demo users**: Five preloaded users (operator@hubx.co, rapido@hubx.co, express@hubx.co, ana@hubx.co, andina@hubx.co) all with password "<demo password>" (documented in memory.md). They are seeded by migration `0001_baseline_schema.sql`.
 - **JWT transmission**: Authorization header with "Bearer <token>" scheme. The MFE holds the token in memory (per `hubx-mfe/AGENTS.md`) and includes it on every API request through the gateway.
 - **JWT structure**: HS256 token with claims `sub`, `email`, `role` (`operator`, `ground partner`, `customer`), `iat`, `exp`. No `party_id` (the baseline schema has no such column; later-story ownership uses `sub`).
 - **Sign-in response**: JSON with a token string and basic user info (`email`, `role`).
@@ -222,7 +222,7 @@ No constitution violations.
 ```json
 {
   "email": "user@hubx.co",
-  "password": "Hubx-Demo-2026"
+  "password": "<demo password>"
 }
 ```
 
@@ -289,7 +289,7 @@ No constitution violations.
    ```bash
    curl -X POST http://localhost:8080/api/auth/sign-in \
      -H 'Content-Type: application/json' \
-     -d '{"email":"operator@hubx.co","password":"Hubx-Demo-2026"}'
+     -d '{"email":"operator@hubx.co","password":"<demo password>"}'
    # Expected: 200 OK, token + user object
    ```
 
@@ -297,7 +297,7 @@ No constitution violations.
    ```bash
    curl -X POST http://localhost:8080/api/auth/sign-in \
      -H 'Content-Type: application/json' \
-     -d '{"email":" ANA@hubx.co ","password":"Hubx-Demo-2026"}'
+     -d '{"email":" ANA@hubx.co ","password":"<demo password>"}'
    # Expected: 200 OK (matches ana@hubx.co)
    ```
 
@@ -313,7 +313,7 @@ No constitution violations.
    ```bash
    curl -X POST http://localhost:8080/api/auth/sign-in \
      -H 'Content-Type: application/json' \
-     -d '{"email":"nobody@hubx.co","password":"Hubx-Demo-2026"}'
+     -d '{"email":"nobody@hubx.co","password":"<demo password>"}'
    # Expected: 401 Unauthorized, "Invalid credentials" (same message)
    ```
 
@@ -330,7 +330,7 @@ No constitution violations.
    # 1. Sign in, get token
    TOKEN=$(curl -s -X POST http://localhost:8080/api/auth/sign-in \
      -H 'Content-Type: application/json' \
-     -d '{"email":"operator@hubx.co","password":"Hubx-Demo-2026"}' \
+     -d '{"email":"operator@hubx.co","password":"<demo password>"}' \
      | jq -r '.token')
    
    # 2. Use expired token (simulate by advancing system clock or forging JWT with past exp)
