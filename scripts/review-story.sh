@@ -42,7 +42,9 @@ trap cleanup EXIT
 cd "$wt"
 # Local secrets and Node dependencies come from the main working tree (the first worktree), or are created here.
 main_tree=$(git -C "$repo_root" worktree list --porcelain | awk '/^worktree /{print $2; exit}')
-if [ -f "$main_tree/.env" ]; then cp "$main_tree/.env" .env; else bash scripts/env.sh >/dev/null; fi
+if [ -f "$main_tree/.env" ]; then cp "$main_tree/.env" .env; fi
+# Creates .env, or appends DEMO_PASSWORD to the copy (the main working tree's .env is never changed).
+bash scripts/env.sh >/dev/null
 for d in hubx-bender hubx-mfe; do
   if [ -d "$main_tree/$d/node_modules" ]; then cp -R "$main_tree/$d/node_modules" "$d/"
   else npm --prefix "$d" ci --no-audit --no-fund >/dev/null 2>&1; fi
@@ -160,7 +162,8 @@ if ! $fast; then
     stack_log="$wt/.review-stack.log"
     docker compose -p "$project" --profile test up -d --build --quiet-pull >"$stack_log" 2>&1 \
       && bash scripts/wait-health.sh http://localhost:8080 120 >>"$stack_log" 2>&1 && bash scripts/wait-health.sh http://localhost:8090 120 >>"$stack_log" 2>&1 \
-      && bash scripts/wait-ui.sh http://localhost:3000 120 >>"$stack_log" 2>&1
+      && bash scripts/wait-ui.sh http://localhost:3000 120 >>"$stack_log" 2>&1 \
+      && bash scripts/demo-password.sh "$project" >>"$stack_log" 2>&1
     if [ $? -ne 0 ]; then
       docker compose -p "$project" --profile test ps -a >>"$stack_log" 2>&1
       docker compose -p "$project" --profile test logs --no-color --tail=20 >>"$stack_log" 2>&1
@@ -169,6 +172,7 @@ if ! $fast; then
     else
       npm --prefix hubx-bender run browsers >/dev/null 2>&1
       set -a; [ -f .env ] && . ./.env; set +a
+      export BENDER_DEMO_PASSWORD="${DEMO_PASSWORD:-}"
       # Steps that act on the database directly (e.g. HU-05's tamper scenario) reach the stack by its project name.
       export BENDER_COMPOSE_PROJECT="$project"
       export BENDER_LIMITED_BASE_URL=http://localhost:8090

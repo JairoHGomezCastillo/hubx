@@ -3,18 +3,20 @@
 
 .DEFAULT_GOAL := help
 COMPOSE := docker compose
+ENV_FILE ?= .env
 
-.PHONY: help env up down reset logs ps migrate psql test test-integration security agents-sync agents-check agents-zones
+.PHONY: help env up down reset logs ps migrate psql demo-sign-in test test-integration security agents-sync agents-check agents-zones
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-18s %s\n", $$1, $$2}'
 
-env: ## Create .env with random local secrets (only if missing)
-	@bash scripts/env.sh
+env: ## Create .env with random local secrets; appends a missing DEMO_PASSWORD (ENV_FILE=... overrides the path)
+	@ENV_FILE='$(ENV_FILE)' bash scripts/env.sh
 
 up: env ## Start PostgreSQL, migrations, API, gateway and MFE (http://localhost:3000); returns when ready
 	$(COMPOSE) up -d --build
 	@bash scripts/wait-health.sh http://localhost:8080 90
+	@bash scripts/demo-password.sh hubx
 	@bash scripts/wait-ui.sh http://localhost:$${MFE_PORT:-3000} 90
 
 down: ## Stop the local stack (keeps the database)
@@ -34,6 +36,9 @@ migrate: env ## Apply pending migrations to the running database
 
 psql: ## Open psql on the local database (used by the ledger tamper test)
 	$(COMPOSE) exec postgres psql -U hubx -d hubx
+
+demo-sign-in: ## Sign in as operator@hubx.co through the gateway with the .env demo password; prints only the HTTP status (200)
+	@ENV_FILE='$(ENV_FILE)' bash scripts/demo-sign-in.sh
 
 test: ## Unit tests of every service
 	go -C hubx-api test ./...

@@ -40,6 +40,9 @@ trap cleanup EXIT
 bash scripts/wait-health.sh http://localhost:8080 90 || exit $?
 bash scripts/wait-health.sh http://localhost:8090 90 || exit $?
 
+# The API is healthy, so migrations have run: the local demo users get the demo password of .env (never printed).
+bash scripts/demo-password.sh "$project" || exit $?
+
 bash scripts/wait-ui.sh "http://localhost:$ui_port" 90 || exit $?
 
 [ -d hubx-bender/node_modules ] || npm --prefix hubx-bender ci --no-audit --no-fund || exit $?
@@ -49,6 +52,8 @@ npm --prefix hubx-bender run browsers >/dev/null || exit $?
 set -a
 source .env
 set +a
+# hubx-bender has no default demo password: it reads BENDER_DEMO_PASSWORD (exported, so every pass inherits it).
+export BENDER_DEMO_PASSWORD="$DEMO_PASSWORD"
 
 # Pass 1: Run Cucumber excluding @empty-db scenarios.
 echo "Running Cucumber pass 1 (excluding @empty-db)..."
