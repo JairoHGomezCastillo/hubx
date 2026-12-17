@@ -93,7 +93,7 @@ or 400 returns no shipment data (no `shipments` field).
 
 ```bash
 TOKEN=$(curl -s -X POST http://localhost:8080/api/auth/sign-in -H 'Content-Type: application/json' \
-  -d '{"email":"operator@hubx.co","password":"Hubx-Demo-2026"}' | jq -r '.token')
+  -d '{"email":"operator@hubx.co","password":"<demo password>"}' | jq -r '.token')
 curl -s 'http://localhost:8080/api/shipments?stage=In%20flight' -H "Authorization: Bearer $TOKEN"
 curl -s 'http://localhost:8080/api/shipments?stage=Created&offset=20' -H "Authorization: Bearer $TOKEN"
 ```

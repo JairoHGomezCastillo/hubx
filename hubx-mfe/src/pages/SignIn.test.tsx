@@ -57,9 +57,13 @@ describe('SignIn', () => {
     );
 
     const text = container.textContent ?? '';
-    expect(text).not.toContain('Hubx-Demo-2026');
-    // "Password" may only appear as the field label
+    // "Password" may only appear as the field label; no password-like text is shown
     expect(text.match(/Password:/gi)).toBeNull();
+    // Demo hint lists emails only: no credential-like token (word-word-digits, optionally with symbols)
+    expect(text).not.toMatch(/\b[A-Za-z]+(?:-[A-Za-z]+)*-\d{3,}\S*/);
+    // Every text element mentioning "password" is just the field label
+    const mentions = screen.queryAllByText(/password/i);
+    mentions.forEach((el) => expect(el.tagName).toBe('LABEL'));
     const passwordInput = screen.getByLabelText(/password/i) as HTMLInputElement;
     expect(passwordInput.value).toBe('');
   });

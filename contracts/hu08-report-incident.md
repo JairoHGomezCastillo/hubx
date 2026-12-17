@@ -113,7 +113,7 @@ CREATE INDEX incidents_shipment_idx ON incidents (shipment_id, reported_at);
 
 ```bash
 TOKEN=$(curl -s -X POST http://localhost:8080/api/auth/sign-in -H 'Content-Type: application/json' \
-  -d '{"email":"rapido@hubx.co","password":"Hubx-Demo-2026"}' | jq -r '.token')
+  -d '{"email":"rapido@hubx.co","password":"<demo password>"}' | jq -r '.token')
 curl -s -X POST http://localhost:8080/api/shipments/HBX-7F3A9C21/incidents -H "Authorization: Bearer $TOKEN" \
   -H 'Content-Type: application/json' -d '{"description":"The recipient was not at the address"}'
 ```

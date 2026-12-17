@@ -26,7 +26,7 @@ All calls hit the gateway; it forwards to the API, which authorizes the role.
 # 1. Operator token (HU-01)
 TOKEN=$(curl -s -X POST http://localhost:8080/api/auth/sign-in \
   -H 'Content-Type: application/json' \
-  -d '{"email":"operator@hubx.co","password":"Hubx-Demo-2026"}' | jq -r '.token')
+  -d '{"email":"operator@hubx.co","password":"<demo password>"}' | jq -r '.token')
 
 # 2. Count by stage — 200, six stages in journey order, each with its count
 curl -s http://localhost:8080/api/shipments/stage-counts -H "Authorization: Bearer $TOKEN" | jq
@@ -41,14 +41,14 @@ curl -s http://localhost:8080/api/shipments/stage-counts -H "Authorization: Bear
 # 4. Role without permission — ground partner gets 403, no totals
 PARTNER=$(curl -s -X POST http://localhost:8080/api/auth/sign-in \
   -H 'Content-Type: application/json' \
-  -d '{"email":"partner@hubx.co","password":"Hubx-Demo-2026"}' | jq -r '.token')
+  -d '{"email":"partner@hubx.co","password":"<demo password>"}' | jq -r '.token')
 curl -s -o /dev/null -w 'partner=%{http_code}\n' \
   http://localhost:8080/api/shipments/stage-counts -H "Authorization: Bearer $PARTNER"
 # Expect: partner=403
 
 CUSTOMER=$(curl -s -X POST http://localhost:8080/api/auth/sign-in \
   -H 'Content-Type: application/json' \
-  -d '{"email":"customer@hubx.co","password":"Hubx-Demo-2026"}' | jq -r '.token')
+  -d '{"email":"customer@hubx.co","password":"<demo password>"}' | jq -r '.token')
 curl -s -o /dev/null -w 'customer=%{http_code}\n' \
   http://localhost:8080/api/shipments/stage-counts -H "Authorization: Bearer $CUSTOMER"
 # Expect: customer=403

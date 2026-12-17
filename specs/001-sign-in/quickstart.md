@@ -28,11 +28,11 @@
    ```
 
 3. **Demo Users Available** (from migration 0001):
-   - `operator@hubx.co` / `Hubx-Demo-2026` (operator)
-   - `rapido@hubx.co` / `Hubx-Demo-2026` (ground partner)
-   - `express@hubx.co` / `Hubx-Demo-2026` (ground partner)
-   - `ana@hubx.co` / `Hubx-Demo-2026` (customer)
-   - `andina@hubx.co` / `Hubx-Demo-2026` (customer)
+   - `operator@hubx.co` / `<demo password>` (operator)
+   - `rapido@hubx.co` / `<demo password>` (ground partner)
+   - `express@hubx.co` / `<demo password>` (ground partner)
+   - `ana@hubx.co` / `<demo password>` (customer)
+   - `andina@hubx.co` / `<demo password>` (customer)
 
 4. **Tools**:
    - `curl` (for HTTP requests)
@@ -50,7 +50,7 @@
 ```bash
 curl -X POST http://localhost:8080/api/auth/sign-in \
   -H 'Content-Type: application/json' \
-  -d '{"email":"operator@hubx.co","password":"Hubx-Demo-2026"}'
+  -d '{"email":"operator@hubx.co","password":"<demo password>"}'
 ```
 
 **Expected Response** (200 OK):
@@ -74,7 +74,7 @@ curl -X POST http://localhost:8080/api/auth/sign-in \
 ```bash
 export TOKEN=$(curl -s -X POST http://localhost:8080/api/auth/sign-in \
   -H 'Content-Type: application/json' \
-  -d '{"email":"operator@hubx.co","password":"Hubx-Demo-2026"}' \
+  -d '{"email":"operator@hubx.co","password":"<demo password>"}' \
   | jq -r '.token')
 
 echo "JWT: $TOKEN"
@@ -90,7 +90,7 @@ echo "JWT: $TOKEN"
 ```bash
 curl -X POST http://localhost:8080/api/auth/sign-in \
   -H 'Content-Type: application/json' \
-  -d '{"email":"rapido@hubx.co","password":"Hubx-Demo-2026"}'
+  -d '{"email":"rapido@hubx.co","password":"<demo password>"}'
 ```
 
 **Expected Response** (200 OK):
@@ -117,7 +117,7 @@ curl -X POST http://localhost:8080/api/auth/sign-in \
 ```bash
 curl -X POST http://localhost:8080/api/auth/sign-in \
   -H 'Content-Type: application/json' \
-  -d '{"email":"ana@hubx.co","password":"Hubx-Demo-2026"}'
+  -d '{"email":"ana@hubx.co","password":"<demo password>"}'
 ```
 
 **Expected Response** (200 OK):
@@ -144,7 +144,7 @@ curl -X POST http://localhost:8080/api/auth/sign-in \
 ```bash
 curl -X POST http://localhost:8080/api/auth/sign-in \
   -H 'Content-Type: application/json' \
-  -d '{"email":" ANA@hubx.co ","password":"Hubx-Demo-2026"}'
+  -d '{"email":" ANA@hubx.co ","password":"<demo password>"}'
 ```
 
 **Expected Response** (200 OK):
@@ -197,7 +197,7 @@ curl -X POST http://localhost:8080/api/auth/sign-in \
 ```bash
 curl -X POST http://localhost:8080/api/auth/sign-in \
   -H 'Content-Type: application/json' \
-  -d '{"email":"nobody@hubx.co","password":"Hubx-Demo-2026"}'
+  -d '{"email":"nobody@hubx.co","password":"<demo password>"}'
 ```
 
 **Expected Response** (401 Unauthorized):
@@ -247,7 +247,7 @@ curl -X POST http://localhost:8080/api/auth/sign-in \
 ```bash
 curl -X POST http://localhost:8080/api/auth/sign-in \
   -H 'Content-Type: application/json' \
-  -d '{"password":"Hubx-Demo-2026"}'
+  -d '{"password":"<demo password>"}'
 ```
 
 **Expected Response** (400 Bad Request):
@@ -268,7 +268,7 @@ curl -X POST http://localhost:8080/api/auth/sign-in \
 ```bash
 export TOKEN=$(curl -s -X POST http://localhost:8080/api/auth/sign-in \
   -H 'Content-Type: application/json' \
-  -d '{"email":"operator@hubx.co","password":"Hubx-Demo-2026"}' \
+  -d '{"email":"operator@hubx.co","password":"<demo password>"}' \
   | jq -r '.token')
 ```
 
@@ -335,7 +335,7 @@ curl -X GET http://localhost:8080/api/shipments/HBX-SEED-0001 \
 # 1. Sign in and get token
 export TOKEN=$(curl -s -X POST http://localhost:8080/api/auth/sign-in \
   -H 'Content-Type: application/json' \
-  -d '{"email":"operator@hubx.co","password":"Hubx-Demo-2026"}' \
+  -d '{"email":"operator@hubx.co","password":"<demo password>"}' \
   | jq -r '.token')
 
 # 2. Wait 1 hour (or advance system clock)
@@ -401,7 +401,7 @@ echo $TOKEN | cut -d'.' -f2 | base64 -d | jq
 
 **Manual Test**:
 1. Navigate to `/sign-in`
-2. Enter `operator@hubx.co` / `Hubx-Demo-2026`
+2. Enter `operator@hubx.co` / `<demo password>`
 3. Click "Sign In"
 4. **Expected**: Redirected to dashboard; user email and role displayed; JWT stored in localStorage (`hubx_token` key)
 
@@ -473,7 +473,7 @@ make up     # Recreates and applies migrations
 # Decode token and check exp
 export TOKEN=$(curl -s -X POST http://localhost:8080/api/auth/sign-in \
   -H 'Content-Type: application/json' \
-  -d '{"email":"operator@hubx.co","password":"Hubx-Demo-2026"}' \
+  -d '{"email":"operator@hubx.co","password":"<demo password>"}' \
   | jq -r '.token')
 
 echo $TOKEN | cut -d'.' -f2 | base64 -d | jq '.iat, .exp'

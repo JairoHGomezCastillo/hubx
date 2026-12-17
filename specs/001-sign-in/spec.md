@@ -124,7 +124,7 @@ As a system, I want sessions to expire after one hour, so that inactive accounts
 
 ## Assumptions
 
-- Demo users with predefined credentials exist in the system for testing, as documented in memory.md: operator@hubx.co, rapido@hubx.co, express@hubx.co, ana@hubx.co, andina@hubx.co (all with password "Hubx-Demo-2026")
+- Demo users with predefined credentials exist in the system for testing, as documented in memory.md: operator@hubx.co, rapido@hubx.co, express@hubx.co, ana@hubx.co, andina@hubx.co (all with password "<demo password>")
 - User registration is out of scope for this story; users are preloaded in the database
 - Password reset functionality is out of scope for this story
 - Multi-factor authentication is out of scope for this story

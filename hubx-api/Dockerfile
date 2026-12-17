@@ -1,6 +1,6 @@
 # hubx-api image: the API server (/app/api) and the migration runner (/app/migrate).
 # Build context is hubx-api/ only: services never share code.
-FROM golang:1.27.4-alpine AS build
+FROM golang:1.27.5-alpine AS build
 WORKDIR /src
 ENV CGO_ENABLED=0 GOWORK=off
 COPY go.mod go.sum ./

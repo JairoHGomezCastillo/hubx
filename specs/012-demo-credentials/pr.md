@@ -3,10 +3,10 @@ Security fix 012 "Demo credentials are public" (Source: user description, no HU)
 Base branch: `hotfix/v0.10.1-demo-credentials` (created by the human from `main`). Merging the hotfix into `main` tags
 v0.10.1 and promotes it to production.
 
-A secret scanner (GitGuardian) flagged the repository. The demo password `Hubx-Demo-2026` is in clear text in the
+A secret scanner (GitGuardian) flagged the repository. The demo password `<demo password>` is in clear text in the
 public repo, the sign-in page showed it to every visitor, and it works in production. Staging inherits production's
 users on every deploy. Human decision (2026-12-09, option 1): production gets a private password for the demo users,
-set in Neon and stored as the GitHub environment secret `DEMO_PASSWORD`. Local development keeps `Hubx-Demo-2026`
+set in Neon and stored as the GitHub environment secret `DEMO_PASSWORD`. Local development keeps `<demo password>`
 (migration 0001 is applied and never edited).
 
 ### What changes
@@ -23,12 +23,12 @@ set in Neon and stored as the GitHub environment secret `DEMO_PASSWORD`. Local d
   "Change the demo users password (production)".
 - **hubx-mfe** (frontend-react): the sign-in page shows no password. The demo emails stay because they reveal no
   secret. The image is still built once for every environment; there is no build flag.
-- **Docs** (hubx-lead): `README.md`, `docs/setup.md` and `memory.md` now say that `Hubx-Demo-2026` is the local
+- **Docs** (hubx-lead): `README.md`, `docs/setup.md` and `memory.md` now say that `<demo password>` is the local
   password only and that deployed environments use `DEMO_PASSWORD`. Historical specs, contracts and quickstarts keep
   the literal as a local example and are not rewritten; a dated note in `memory.md` records this.
 
 ### The old password is burned
-`Hubx-Demo-2026` stays in git history forever and must be treated as burned. It is valid only in local development
+`<demo password>` stays in git history forever and must be treated as burned. It is valid only in local development
 (`make up`, `make test-integration`). Never reuse it, or anything derived from it, in a deployed environment.
 
 ## Human steps, in this order
@@ -49,7 +49,7 @@ set in Neon and stored as the GitHub environment secret `DEMO_PASSWORD`. Local d
    the secret. A hotfix is not deployed to staging automatically before it is merged, so this step is the end-to-end
    proof before production.
 4. **(d) Merge the hotfix into `main`.** release.yml tags v0.10.1 and promotes the images to production, where
-   `@smoke` signs in with the secret. After that, signing in to production with `Hubx-Demo-2026` must fail.
+   `@smoke` signs in with the secret. After that, signing in to production with `<demo password>` must fail.
 
 Between (b) and (d), deploys of any branch without this fix fail their sign-in steps, because their tests still use the
 old password. Open release branches get the fix through release.yml's sync PR after (d).
@@ -75,7 +75,7 @@ old password. Open release branches get the fix through release.yml's sync PR af
   - `go -C hubx-gw test ./...`: every test package `ok`.
 - **frontend-react:**
   - The new test "should not render any password value" was red first ("1 failed | 179 passed (180)", quoting
-    "Password: Hubx-Demo-2026"), then green.
+    "Password: <demo password>"), then green.
   - `npm --prefix hubx-mfe run lint`: 0 errors and 6 warnings, all of them already on `main`.
   - `npm --prefix hubx-mfe run build`: OK.
 - **pgcrypto and Go's bcrypt (T007):** the reviewer checked compatibility outside the repo. A disposable

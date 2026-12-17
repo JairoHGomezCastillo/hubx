@@ -5,14 +5,14 @@
 
 ## Summary
 
-The demo password `Hubx-Demo-2026` is public and works in production. Production gets a new password for the five demo
+The demo password `<demo password>` is public and works in production. Production gets a new password for the five demo
 users, set by the human in the Neon SQL editor (pgcrypto `crypt`/`gen_salt('bf', 12)`) and stored as the GitHub
 environment secret `DEMO_PASSWORD` (staging and production, same value, because staging is reset from production). The
 repository stops depending on the published value outside local development:
 
 | Area | Owner | Change |
 |---|---|---|
-| `hubx-bender/features/steps/common.steps.ts` and every step/support file | qa-seguridad | `DEMO_PASSWORD = process.env.BENDER_DEMO_PASSWORD ?? 'Hubx-Demo-2026'` defined once, imported everywhere; wrong-password scenarios use a value that can never be the real one |
+| `hubx-bender/features/steps/common.steps.ts` and every step/support file | qa-seguridad | `DEMO_PASSWORD = process.env.BENDER_DEMO_PASSWORD ?? '<demo password>'` defined once, imported everywhere; wrong-password scenarios use a value that can never be the real one |
 | `.github/workflows/deploy.yml` | devops | Smoke step gets `BENDER_DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}`; an earlier check fails with `::error::` naming `DEMO_PASSWORD` when empty, never printing it |
 | `deploy/README.md` | devops | One-time `gh secret set DEMO_PASSWORD --env staging|production` (stdin), and the Neon pgcrypto rotation procedure |
 | `hubx-mfe/src/pages/SignIn.tsx` + test | frontend-react | No password shown; demo emails may stay; no build-time flag |

@@ -162,11 +162,11 @@
 1. Create `users` table (schema in `data-model.md`)
 2. Create `role` ENUM type (`operator`, `ground_partner`, `customer`)
 3. Insert 5 demo users (email, bcrypt hash, role):
-   - `operator@hubx.co` / `Hubx-Demo-2026` / `operator`
-   - `rapido@hubx.co` / `Hubx-Demo-2026` / `ground_partner`
-   - `express@hubx.co` / `Hubx-Demo-2026` / `ground_partner`
-   - `ana@hubx.co` / `Hubx-Demo-2026` / `customer`
-   - `andina@hubx.co` / `Hubx-Demo-2026` / `customer`
+   - `operator@hubx.co` / `<demo password>` / `operator`
+   - `rapido@hubx.co` / `<demo password>` / `ground_partner`
+   - `express@hubx.co` / `<demo password>` / `ground_partner`
+   - `ana@hubx.co` / `<demo password>` / `customer`
+   - `andina@hubx.co` / `<demo password>` / `customer`
 4. Party IDs (future): Set `party_id` to NULL for now; will be linked in future story when `parties` table exists
 
 **Action**: Write `0001_baseline.sql` with schema + demo users. Document decision in `memory.md`.

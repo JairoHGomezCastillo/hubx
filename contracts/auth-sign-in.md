@@ -139,18 +139,21 @@ Authorization: Bearer <token>
 
 ## Examples
 
+`<demo password>`: locally, `DEMO_PASSWORD` from the generated `.env`; deployed environments use the `DEMO_PASSWORD`
+environment secret. The value is never written in the repository.
+
 **Operator sign-in**:
 ```bash
 curl -X POST http://localhost:8080/api/auth/sign-in \
   -H 'Content-Type: application/json' \
-  -d '{"email":"operator@hubx.co","password":"Hubx-Demo-2026"}'
+  -d '{"email":"operator@hubx.co","password":"<demo password>"}'
 ```
 
 **Email with capitals/spaces** (normalized):
 ```bash
 curl -X POST http://localhost:8080/api/auth/sign-in \
   -H 'Content-Type: application/json' \
-  -d '{"email":" ANA@hubx.co ","password":"Hubx-Demo-2026"}'
+  -d '{"email":" ANA@hubx.co ","password":"<demo password>"}'
 # Returns 200 OK (matches ana@hubx.co)
 ```
 
@@ -166,7 +169,7 @@ curl -X POST http://localhost:8080/api/auth/sign-in \
 ```bash
 TOKEN=$(curl -s -X POST http://localhost:8080/api/auth/sign-in \
   -H 'Content-Type: application/json' \
-  -d '{"email":"operator@hubx.co","password":"Hubx-Demo-2026"}' \
+  -d '{"email":"operator@hubx.co","password":"<demo password>"}' \
   | jq -r '.token')
 
 curl -X GET http://localhost:8080/api/shipments/HBX-SEED-0001 \
