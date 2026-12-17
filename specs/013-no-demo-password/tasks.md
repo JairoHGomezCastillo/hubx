@@ -33,6 +33,15 @@ Marked `- [x]` only by hubx-lead, citing the subagent evidence.
   Evidence: commit 3d86777 (frontend-react); lead rerun `npm --prefix hubx-mfe run test` -> "Test Files 23 passed (23),
   Tests 180 passed (180)".
 
+## Scope addition: Go 1.27.5 (human request, 2026-12-17)
+
+- [x] T009 [API] `go 1.27.5` in both `go.mod`; `mod tidy` changes nothing else. Evidence: commit 6d4301c (backend-go),
+  tests `-count=1` all ok in both modules.
+- [x] T010 [OPS] `go.work` and both Dockerfiles on Go 1.27.5; workflows read `go.work`. Evidence: commit 9044e6f
+  (devops), `docker build` of both images ok on `golang:1.27.5-alpine`.
+- [x] T011 [QA] `govulncheck` both modules on go1.27.5: "No vulnerabilities found"; `make test-integration` 106/106 and
+  3/3 (qa-seguridad).
+
 ## Lead
 
 - [x] T007 README, `docs/`, `contracts/`, `specs/`, `memory.md`: every occurrence replaced by a reference; exception

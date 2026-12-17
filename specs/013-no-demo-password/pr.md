@@ -28,6 +28,29 @@ production is a human decision and is out of scope.
   `009`, `012`) say `<demo password>` or "the demo password" and point to `.env` (local) or the secret (deployed). The
   historical specs were edited for this purpose only (dated note in `memory.md`).
 
+### Scope addition: Go 1.27.5 (human request, 2026-12-17)
+CI `govulncheck` failed in the `api` and `gw` jobs on every PR. The cause was standard library vulnerabilities
+GO-2026-7037, 7038, 7049, 7051 and 7052 in go1.27.4 (`net/http`, `net/http/internal/http2`, `encoding/json`), fixed in
+go1.27.5. S013 did not cause them; the human asked to fix them in this hotfix.
+- backend-go: `go 1.27.5` in `hubx-api/go.mod` and `hubx-gw/go.mod`. `go mod tidy` changed nothing else (no `go.sum`
+  change, no dependency change).
+- devops: `go.work` at `go 1.27.5`; `hubx-api/Dockerfile` and `hubx-gw/Dockerfile` use `golang:1.27.5-alpine` (tag only,
+  as before). The workflows use `setup-go` with `go-version-file: go.work`, so no workflow changed.
+- hubx-lead: `README.md`, `docs/setup.md` and `memory.md` say Go 1.27.5.
+
+Evidence:
+- `go -C hubx-api test -count=1 ./...` and `go -C hubx-gw test -count=1 ./...` (backend-go): all packages ok;
+  `mod tidy` no changes; both `build ./...` ok. `go version` was denied to backend-go. The local toolchain switched to
+  1.27.5 by itself: with go.work still at 1.27.4, the build failed "requires go >= 1.27.5".
+- `govulncheck -C hubx-api ./...` (qa-seguridad): "No vulnerabilities found", scanned "the go1.27.5 standard library".
+  One module-level finding, GO-2026-5932 (`golang.org/x/crypto/openpgp`, unmaintained), is not called by the code
+  and is not one of the five.
+- `govulncheck -C hubx-gw ./...` (qa-seguridad): "No vulnerabilities found."
+- `docker build` of both Dockerfiles (devops) pulled `golang:1.27.5-alpine` and succeeded.
+- `make test-integration` after the change (qa-seguridad): pass 1 "106 scenarios (106 passed) / 677 steps (677
+  passed)", pass 2 "3 scenarios (3 passed) / 19 steps (19 passed)". The exit code was not captured literally; the
+  tool reported no error. The binaries came from cached layers of the 1.27.5 images that devops built just before.
+
 ### Exceptions (documented once, in `memory.md`, without the value)
 - `hubx-api/migrations/0001_baseline_schema.sql` keeps the value in a comment. 0001 is applied in every environment,
   and `internal/migrate` rejects an edited file (`ErrChecksumMismatch`), so editing it would break staging and
@@ -78,7 +101,8 @@ UPDATE before deploying.
   - `go -C hubx-api test ./...`: every test package `ok` (cached; no Go change).
   - `go -C hubx-gw test ./...`: every test package `ok`.
 - **frontend-react:** `npm --prefix hubx-mfe run lint` 0 errors (6 warnings already present); `run build` OK.
-- **gosec / govulncheck:** not run, because there is no Go change. CI runs both.
+- **gosec / govulncheck:** govulncheck clean on go1.27.5 (see the scope addition). gosec not run: no Go source change.
+  CI runs both.
 - **speckit.analyze:** not run as a command. The lead checked spec, plan and tasks against the diff. Deviation: bender
   fails at module load, not per step (still a clear error naming the variable).
 - **qa-report.md:** not written; there are no backlog scenarios. The verify evidence is above.

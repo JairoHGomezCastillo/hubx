@@ -6,13 +6,13 @@ llama `release/v1`.
 
 ## 1. Herramientas
 
-Las versiones son las que funcionaron el 2026-11-20. El repo declara `go 1.27.4` (antes 1.26.5, con 15 vulnerabilidades de la biblioteca estándar); hace falta ese Go o uno más
+Las versiones son las que funcionaron el 2026-11-20. El repo declara `go 1.27.5` desde 2026-12-17 (1.27.4 tenía GO-2026-7037, 7038, 7049, 7051 y 7052 en la biblioteca estándar; antes 1.26.5, con 15); hace falta ese Go o uno más
 nuevo (`brew upgrade go`).
 
 | Herramienta | Versión probada | Para qué |
 |---|---|---|
 | Git | cualquiera reciente | repo |
-| Go | 1.27.4 | `hubx-api`, `hubx-gw`, `gosec`, `govulncheck` |
+| Go | 1.27.5 | `hubx-api`, `hubx-gw`, `gosec`, `govulncheck` |
 | Node | 26.13.1 LTS (npm 11) | `hubx-mfe`, `hubx-bender` |
 | Docker Desktop | 29.x con Compose v5 | PostgreSQL, API y gateway locales |
 | GNU Make | 3.81+ (el de macOS sirve) | `make up`, `make test-integration` |
@@ -45,7 +45,7 @@ go version; node -v; docker --version; docker compose version; make --version | 
 gh --version | head -1; gosec -version; govulncheck -version; opencode --version; specify check
 ```
 
-> Apple Silicon: todas las imágenes (`golang:1.27.4-alpine`, `postgres:17.7-alpine`, `distroless/static`) son
+> Apple Silicon: todas las imágenes (`golang:1.27.5-alpine`, `postgres:17.7-alpine`, `distroless/static`) son
 > multi-arquitectura; no hace falta configurar nada.
 
 ### Windows (lo que se hizo en la máquina prestada)
@@ -130,7 +130,7 @@ HUBX_TEST_DB_URL="postgres://hubx:$(grep POSTGRES_PASSWORD .env | cut -d= -f2)@l
 | `gosec` reporta G304 en `hubx-api/internal/config/config.go:105` | Hallazgo previo conocido, pendiente de B (ítem 5) |
 | `npm --prefix X init -y` crea `package.json` en la raíz | Bug de npm 11; no uses `init` con `--prefix` |
 | `open application.properties: permission denied` en el contenedor `migrate` | Archivos con permiso `600` en tu disco (pasa en macOS). Los Dockerfile ya copian con `--chmod=0644`; si persiste: `git ls-files -z \| xargs -0 chmod 644` |
-| `govulncheck` reporta vulnerabilidades en `net/http` o `crypto/*` | Tu Go es anterior a 1.27.4: actualízalo y reinstala `gosec` y `govulncheck` |
+| `govulncheck` reporta vulnerabilidades en `net/http` o `crypto/*` | Tu Go es anterior a 1.27.5: actualízalo y reinstala `gosec` y `govulncheck` |
 | `make security` se detiene en `gosec` y no corre `govulncheck` | Esperado mientras siga el G304 de B; corre `govulncheck -C hubx-api ./...` aparte |
 
 ## 4. Estado de la base (puesto A)

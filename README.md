@@ -25,7 +25,7 @@ Services never import each other's code and talk only over HTTP. Each folder has
 
 ## Quick start
 
-Requirements: Git, Go 1.27.4+, Node LTS, Docker with Compose, make. Step-by-step setup for macOS and Windows, known
+Requirements: Git, Go 1.27.5+, Node LTS, Docker with Compose, make. Step-by-step setup for macOS and Windows, known
 problems and demo users: [`docs/setup.md`](docs/setup.md).
 
 ```bash

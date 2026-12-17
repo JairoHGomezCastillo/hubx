@@ -187,7 +187,8 @@
 - Subagent delivery must be compared with `git status --short` and `git diff --stat` before and after, not by file names only.
 - `npm --prefix <dir> init -y` (npm 11) writes `package.json` in the current directory, not in `<dir>`; check with `git status`.
 - govulncheck must be built with the same Go as the one on PATH; after upgrading Go, reinstall it (and gosec).
-- Go toolchain is 1.27.4 (go.mod, go.work, Docker build images, 2026-11-20): 1.26.5 had 15 stdlib vulnerabilities.
+- Go toolchain is 1.27.5 (go.mod, go.work, Docker build images; raised from 1.27.4 on 2026-12-17 in the v0.10.1
+  hotfix, PR #65, for GO-2026-7037/7038/7049/7051/7052; 1.27.4 since 2026-11-20 because 1.26.5 had 15 stdlib vulnerabilities).
   Scanning with a newer local Go hides vulnerabilities of the image's Go; keep both versions aligned.
 - On macOS, files can be checked out with mode 600 and the distroless `nonroot` user cannot read them; Dockerfiles
   copy `application.properties` with `--chmod=0644`.
