@@ -214,10 +214,10 @@ func TestHU07_AssignedLister_NextOffset(t *testing.T) {
 	principal := shipment.Principal{UserID: "partner-1", Role: shipment.RoleGroundPartner}
 
 	tests := []struct {
-		name           string
+		name            string
 		assignmentCount int
-		offset         int
-		wantNextOffset *int
+		offset          int
+		wantNextOffset  *int
 	}{
 		{
 			name:            "20 assignments, no next page",
