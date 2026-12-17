@@ -71,7 +71,12 @@
           "gh workflow run deploy.yml -f environment=staging *",
           "gh run list*",
           "gh run watch*",
-          "gh run view*"
+          "gh run view*",
+          "git grep*",
+          "git show*",
+          "git log*",
+          "ls*",
+          "gofmt -l*"
         ],
         "effect": "allow"
       },
@@ -93,7 +98,12 @@
           "gh workflow run deploy.yml -f environment=staging *",
           "gh run list*",
           "gh run watch*",
-          "gh run view*"
+          "gh run view*",
+          "git grep*",
+          "git show*",
+          "git log*",
+          "ls*",
+          "gofmt -l*"
         ],
         "effect": "deny"
       },

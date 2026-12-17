@@ -60,7 +60,12 @@
           "go -C hubx-api generate*",
           "go -C hubx-api tool*",
           "go -C hubx-gw generate*",
-          "go -C hubx-gw tool*"
+          "go -C hubx-gw tool*",
+          "git grep*",
+          "git show*",
+          "git log*",
+          "ls*",
+          "gofmt -l*"
         ],
         "effect": "allow"
       },
@@ -95,7 +100,12 @@
           "go -C hubx-api generate*",
           "go -C hubx-api tool*",
           "go -C hubx-gw generate*",
-          "go -C hubx-gw tool*"
+          "go -C hubx-gw tool*",
+          "git grep*",
+          "git show*",
+          "git log*",
+          "ls*",
+          "gofmt -l*"
         ],
         "effect": "deny"
       }
