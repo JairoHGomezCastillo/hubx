@@ -73,6 +73,22 @@ permissions:
   - action: shell
     resource: "git diff*"
     effect: allow
+  # Read-only inspection (tracked files only; .env stays behind the read rule).
+  - action: shell
+    resource: "git grep*"
+    effect: allow
+  - action: shell
+    resource: "git show*"
+    effect: allow
+  - action: shell
+    resource: "git log*"
+    effect: allow
+  - action: shell
+    resource: "ls*"
+    effect: allow
+  - action: shell
+    resource: "gofmt -l*"
+    effect: allow
 ---
 
 # Backend Go

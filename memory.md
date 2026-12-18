@@ -174,6 +174,10 @@
   (`ErrChecksumMismatch`). Git history is not rewritten either: it includes the title of commit ad7b094 (S012, on the
   hotfix branch) and earlier PR description edits on GitHub. Historical specs (`001`, `002`, `009`, `012`) and
   contracts were edited on 2026-12-16 for this purpose only. Check with a pattern that does not contain the value.
+- Maintenance 014 (2026-12-17, user description, no HU; base `hotfix/v0.10.2-maintenance`): `go fmt` of three test
+  files and `golang.org/x/crypto` v0.58.0 -> v0.62.0 in hubx-api (GO-2026-5932, `openpgp`, module-level, not called).
+  `go get` raised only what x/crypto requires (indirect x/mod 0.43.0, x/sync 0.25.0, x/text 0.45.0, x/tools 0.53.0)
+  and rewrote `go.work.sum`, which is in backend-go's zone. hubx-gw does not depend on x/crypto.
 ## Conventions
 - PR title (2026-11-21): `<type>(<scope>): <gitmoji> <short description> [agent:role]`, scope `HU-xx` or an area;
   mapping in hubx-lead step 10. Commits keep their own format below.
@@ -345,17 +349,17 @@
 - Story 011 low findings (its qa-report): no `ReadTimeout` in the gateway (F3); JWT accepts any HMAC algorithm (F5).
 - hubx-api `main.go` loads `internal/config` but still reads the port from `PORT` directly (works on Render).
 - 0002_seed_ledger: shipments in later stages with chained updates (owner C).
-- HU-06 low findings (its qa-report): `govulncheck -C hubx-api` reports 1 vulnerability in a required module that the
-  code does not call (module not identified; backend-go to identify and bump); no HU-06 scenario sends a missing or
-  expired token (401 checked by code reading; HU-01 covers expired sessions).
+- HU-06 low finding (its qa-report): no HU-06 scenario sends a missing or expired token (401 checked by code reading;
+  HU-01 covers expired sessions). Its module-level govulncheck finding was GO-2026-5932 in x/crypto, closed by S014
+  (7762293).
 - Story 011 staging limits (its PR #56 and release v0.8.0 are merged, `e74b295`; only this part stays open): confirm the
   human set both `RATELIMIT_*` to 10000 by hand on `hubx-gw-stg` (the staging Blueprint reads `main`); HU-06 creates 45 + 45 shipments
   on the staging smoke (one operator token each, under 120/min only if the rest of the suite leaves room).
 - Pre-existing MFE warnings: `act(...)` warnings in `Dashboard.test.tsx` (RecordUpdateContainer) and `StageCounts.test.tsx`.
 - HU-08 low findings (its qa-report): no 401 scenario on the incidents route; `FOR SHARE` re-check tested with mocks
-  only (no real concurrent Delivered race); no per-shipment cap on incidents (only the 120/min limit); `gofmt -l` on the
-  new Go packages not run by anyone (denied); no migrate test for 0003. Add `gofmt -l` to an agent's allowed commands
-  in a tooling PR.
+  only (no real concurrent Delivered race); no per-shipment cap on incidents (only the 120/min limit); no migrate test
+  for 0003. Formatting was fixed in S014 (7762293) with `go fmt ./...` (allowed to backend-go); `gofmt -l` is still
+  denied to every agent, so add it to an agent's allowed commands in a tooling PR or a CI check.
 - Security fixes 012/013 (hotfix v0.10.1): `DEMO_PASSWORD` must be set on `staging` and `production` before the hotfix
   deploys (the smoke fails early without it). If the value is ever changed, set the secret on both environments and run
   the Neon UPDATE (deploy/README.md) before deploying. Open release branches get the fix through release.yml's sync PR.
